@@ -3,1166 +3,1312 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>La Metáfora del Ordenador — Delclaux & Seoane, 1982</title>
+<title>PROYECTO COGNITIVO — La Metáfora del Ordenador</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700;900&display=swap');
 
-  :root {
-    --bg: #0b0f1a;
-    --surface: #131929;
-    --surface2: #1a2238;
-    --cyan: #00d4ff;
-    --cyan-dim: #0097b5;
-    --amber: #f59e0b;
-    --green: #10b981;
-    --red: #ef4444;
-    --purple: #8b5cf6;
-    --text: #e2e8f0;
-    --text-muted: #94a3b8;
-    --border: #1e3a5f;
-  }
+:root {
+  --bg:       #060d14;
+  --surface:  #0a1628;
+  --surface2: #0f2040;
+  --cyan:     #00ffe0;
+  --cyan2:    #00bfaa;
+  --amber:    #f59e0b;
+  --green:    #00ff88;
+  --red:      #ff4757;
+  --purple:   #a855f7;
+  --blue:     #3b82f6;
+  --text:     #cde4ff;
+  --muted:    #6b8aaa;
+  --border:   #1a3a5c;
+  --mono:     'Share Tech Mono', monospace;
+  --sans:     'Inter', sans-serif;
+  --serif:    'Playfair Display', serif;
+}
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-  body {
-    font-family: 'Inter', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
 
-  /* ─── SIDEBAR NAV ─── */
-  #sidebar {
-    position: fixed; top: 0; left: 0;
-    width: 260px; height: 100vh;
-    background: var(--surface);
-    border-right: 1px solid var(--border);
-    display: flex; flex-direction: column;
-    z-index: 100; overflow-y: auto;
-    transition: transform 0.3s;
-  }
+/* ── SCANLINES overlay ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+  pointer-events: none; z-index: 9999;
+}
 
-  .logo-bar {
-    padding: 24px 20px 16px;
-    border-bottom: 1px solid var(--border);
-  }
-  .logo-bar .book-tag {
-    font-size: 10px; font-weight: 600; letter-spacing: 2px;
-    color: var(--cyan); text-transform: uppercase; margin-bottom: 6px;
-  }
-  .logo-bar h2 {
-    font-family: 'Playfair Display', serif;
-    font-size: 14px; line-height: 1.4; color: var(--text);
-  }
-  .logo-bar .autor {
-    font-size: 11px; color: var(--text-muted); margin-top: 4px;
-  }
+/* ══════════════════════════════
+   SCREEN SYSTEM
+══════════════════════════════ */
+.screen { display: none; min-height: 100vh; animation: fadeIn .4s ease; }
+.screen.active { display: flex; flex-direction: column; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
 
-  .nav-section-label {
-    font-size: 9px; font-weight: 700; letter-spacing: 2px;
-    color: var(--text-muted); text-transform: uppercase;
-    padding: 18px 20px 6px;
-  }
+/* ══════════════════════════════
+   SCREEN 0 — BOOT / PORTADA
+══════════════════════════════ */
+#s0 {
+  align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 50% 40%, #0a2040 0%, #060d14 70%);
+  text-align: center; padding: 40px 24px;
+}
 
-  .nav-item {
-    display: flex; align-items: center; gap: 10px;
-    padding: 10px 20px; cursor: pointer;
-    border-left: 3px solid transparent;
-    transition: all 0.2s; font-size: 13px; color: var(--text-muted);
-    text-decoration: none;
-  }
-  .nav-item:hover { background: var(--surface2); color: var(--text); }
-  .nav-item.active { border-left-color: var(--cyan); color: var(--cyan); background: rgba(0,212,255,0.06); }
-  .nav-item .nav-num {
-    font-size: 10px; font-weight: 700; color: var(--cyan-dim);
-    min-width: 18px;
-  }
+.boot-grid {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(0,255,224,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,224,.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
 
-  /* ─── MAIN CONTENT ─── */
-  #main {
-    margin-left: 260px;
-    min-height: 100vh;
-  }
+.boot-tag {
+  font-family: var(--mono); font-size: 11px;
+  color: var(--cyan2); letter-spacing: 3px;
+  text-transform: uppercase; margin-bottom: 20px;
+}
 
-  /* ─── HERO ─── */
-  .hero {
-    background: linear-gradient(135deg, #0b0f1a 0%, #0d1f3c 50%, #061525 100%);
-    padding: 80px 60px 60px;
-    position: relative; overflow: hidden;
-    border-bottom: 1px solid var(--border);
-  }
-  .hero::before {
-    content: '⬡';
-    position: absolute; right: -40px; top: -40px;
-    font-size: 400px; color: rgba(0,212,255,0.03);
-    pointer-events: none;
-  }
-  .hero-tag {
-    display: inline-block;
-    background: rgba(0,212,255,0.1); color: var(--cyan);
-    border: 1px solid rgba(0,212,255,0.3);
-    font-size: 11px; font-weight: 600; letter-spacing: 2px;
-    text-transform: uppercase; padding: 4px 14px;
-    border-radius: 2px; margin-bottom: 20px;
-  }
-  .hero h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: 52px; line-height: 1.1; font-weight: 900;
-    color: #fff; max-width: 700px;
-  }
-  .hero h1 span { color: var(--cyan); }
-  .hero-sub {
-    font-size: 16px; color: var(--text-muted);
-    max-width: 560px; margin-top: 16px; line-height: 1.7;
-  }
-  .hero-meta {
-    display: flex; gap: 32px; margin-top: 36px; flex-wrap: wrap;
-  }
-  .meta-pill {
-    display: flex; align-items: center; gap: 8px;
-    font-size: 12px; color: var(--text-muted);
-  }
-  .meta-pill .dot { width: 8px; height: 8px; border-radius: 50%; }
+.boot-title {
+  font-family: var(--serif); font-size: clamp(32px,6vw,68px);
+  font-weight: 900; line-height: 1.05; color: #fff;
+  text-shadow: 0 0 40px rgba(0,255,224,.3);
+  margin-bottom: 12px;
+}
+.boot-title span { color: var(--cyan); }
 
-  /* ─── SECTIONS ─── */
-  .section {
-    padding: 60px 60px;
-    border-bottom: 1px solid var(--border);
-    scroll-margin-top: 0;
-  }
+.boot-sub {
+  font-size: 15px; color: var(--muted); max-width: 520px;
+  margin: 0 auto 36px; line-height: 1.7;
+}
 
-  .section-header {
-    display: flex; align-items: center; gap: 16px; margin-bottom: 36px;
-  }
-  .section-num {
-    font-size: 11px; font-weight: 700; color: var(--cyan);
-    letter-spacing: 2px; min-width: 28px;
-  }
-  .section-title {
-    font-family: 'Playfair Display', serif;
-    font-size: 30px; font-weight: 700; color: #fff;
-  }
-  .section-line {
-    height: 1px; background: linear-gradient(90deg, var(--cyan) 0%, transparent 100%);
-    flex: 1;
-  }
+.boot-meta {
+  font-family: var(--mono); font-size: 11px; color: var(--muted);
+  margin-bottom: 44px; line-height: 2;
+}
+.boot-meta span { color: var(--cyan2); }
 
-  /* ─── CARDS ─── */
-  .card-grid { display: grid; gap: 16px; }
-  .card-grid-2 { grid-template-columns: 1fr 1fr; }
-  .card-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+.btn-start {
+  display: inline-flex; align-items: center; gap: 12px;
+  background: var(--cyan); color: #060d14;
+  font-family: var(--mono); font-size: 14px; font-weight: 700;
+  letter-spacing: 2px; padding: 16px 40px;
+  border: none; cursor: pointer; border-radius: 2px;
+  text-transform: uppercase;
+  box-shadow: 0 0 30px rgba(0,255,224,.4);
+  transition: all .2s;
+}
+.btn-start:hover { transform: scale(1.04); box-shadow: 0 0 50px rgba(0,255,224,.6); }
 
-  .card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 8px; padding: 24px;
-    transition: border-color 0.2s, transform 0.2s;
-  }
-  .card:hover { border-color: var(--cyan-dim); transform: translateY(-2px); }
+.boot-blink {
+  display: inline-block; width: 10px; height: 18px;
+  background: #060d14; animation: blink .8s step-end infinite;
+}
+@keyframes blink { 50% { opacity:0; } }
 
-  .card-icon {
-    font-size: 28px; margin-bottom: 12px;
-  }
-  .card-title {
-    font-size: 15px; font-weight: 600; color: #fff;
-    margin-bottom: 8px;
-  }
-  .card-body {
-    font-size: 13px; line-height: 1.7; color: var(--text-muted);
-  }
-  .card-tag {
-    display: inline-block; margin-top: 10px;
-    font-size: 10px; font-weight: 600; letter-spacing: 1px;
-    text-transform: uppercase; padding: 3px 10px;
-    border-radius: 2px;
-  }
-  .tag-cyan { background: rgba(0,212,255,0.1); color: var(--cyan); }
-  .tag-amber { background: rgba(245,158,11,0.1); color: var(--amber); }
-  .tag-green { background: rgba(16,185,129,0.1); color: var(--green); }
-  .tag-red { background: rgba(239,68,68,0.1); color: var(--red); }
-  .tag-purple { background: rgba(139,92,246,0.1); color: var(--purple); }
+/* ══════════════════════════════
+   SCREEN 1 — MENÚ PRINCIPAL (OS)
+══════════════════════════════ */
+#s1 { background: var(--bg); padding: 0; }
 
-  /* ─── HIGHLIGHT BOX ─── */
-  .highlight {
-    background: rgba(0,212,255,0.06);
-    border: 1px solid rgba(0,212,255,0.2);
-    border-left: 4px solid var(--cyan);
-    border-radius: 0 8px 8px 0;
-    padding: 20px 24px; margin: 24px 0;
-    font-size: 14px; line-height: 1.8; color: var(--text);
-  }
-  .highlight strong { color: var(--cyan); }
+.os-bar {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 10px 24px; display: flex; align-items: center;
+  gap: 16px; font-family: var(--mono); font-size: 12px; color: var(--cyan2);
+}
+.os-bar .os-dots span {
+  display: inline-block; width: 10px; height: 10px;
+  border-radius: 50%; margin-right: 5px;
+}
+.os-bar .os-title { color: var(--text); flex: 1; text-align: center; }
+.os-bar .os-time { color: var(--muted); }
 
-  .quote-box {
-    background: var(--surface2);
-    border-left: 4px solid var(--amber);
-    padding: 20px 24px; margin: 24px 0;
-    border-radius: 0 8px 8px 0;
-    font-style: italic; font-size: 14px; line-height: 1.8; color: var(--text);
-  }
-  .quote-cite { font-style: normal; font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+.os-desktop {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 40px 24px; gap: 32px;
+}
 
-  /* ─── ACCORDION ─── */
-  .accordion { margin: 16px 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
-  .accordion-header {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 16px 20px; cursor: pointer;
-    background: var(--surface); transition: background 0.2s;
-    user-select: none;
-  }
-  .accordion-header:hover { background: var(--surface2); }
-  .accordion-header h4 { font-size: 14px; font-weight: 600; color: var(--text); }
-  .accordion-arrow {
-    color: var(--cyan); font-size: 18px; transition: transform 0.3s; line-height: 1;
-  }
-  .accordion-arrow.open { transform: rotate(180deg); }
-  .accordion-body {
-    max-height: 0; overflow: hidden; transition: max-height 0.4s ease;
-    background: var(--surface2);
-  }
-  .accordion-body.open { max-height: 800px; }
-  .accordion-content { padding: 20px; font-size: 13px; line-height: 1.8; color: var(--text-muted); }
+.os-greeting {
+  text-align: center;
+}
+.os-greeting h2 {
+  font-family: var(--serif); font-size: 28px; color: #fff; margin-bottom: 6px;
+}
+.os-greeting p { font-size: 13px; color: var(--muted); }
 
-  /* ─── COMPARISON TABLE ─── */
-  .compare-table {
-    width: 100%; border-collapse: collapse; margin: 20px 0;
-    font-size: 13px;
-  }
-  .compare-table th {
-    background: var(--surface2);
-    padding: 12px 16px; text-align: left;
-    color: var(--cyan); font-weight: 600;
-    border-bottom: 2px solid var(--border);
-  }
-  .compare-table td {
-    padding: 12px 16px; border-bottom: 1px solid var(--border);
-    color: var(--text-muted); vertical-align: top; line-height: 1.6;
-  }
-  .compare-table tr:hover td { background: rgba(255,255,255,0.02); }
-  .compare-table .cat { color: #fff; font-weight: 500; }
+.os-folders {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 16px; width: 100%; max-width: 740px;
+}
 
-  /* ─── FLOW DIAGRAM ─── */
-  .flow {
-    display: flex; align-items: center; gap: 0;
-    flex-wrap: wrap; margin: 24px 0;
-  }
-  .flow-step {
-    background: var(--surface2); border: 1px solid var(--border);
-    border-radius: 8px; padding: 14px 18px;
-    font-size: 12px; line-height: 1.5; text-align: center;
-    min-width: 120px; flex: 1;
-  }
-  .flow-step .step-num {
-    font-size: 10px; color: var(--cyan); font-weight: 700;
-    letter-spacing: 1px; margin-bottom: 4px;
-  }
-  .flow-step .step-title { font-size: 13px; font-weight: 600; color: #fff; }
-  .flow-arrow {
-    font-size: 20px; color: var(--cyan-dim);
-    padding: 0 4px; flex-shrink: 0;
-  }
+.folder {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 28px 24px;
+  cursor: pointer; transition: all .25s;
+  display: flex; align-items: flex-start; gap: 16px;
+  position: relative; overflow: hidden;
+}
+.folder::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, transparent 60%, rgba(0,255,224,.04));
+  pointer-events: none;
+}
+.folder:hover { border-color: var(--cyan2); transform: translateY(-3px); box-shadow: 0 8px 32px rgba(0,255,224,.12); }
+.folder:hover .folder-icon { transform: scale(1.1); }
 
-  /* ─── TABS ─── */
-  .tab-container { margin: 24px 0; }
-  .tab-buttons {
-    display: flex; gap: 4px; border-bottom: 1px solid var(--border);
-    margin-bottom: 0;
-  }
-  .tab-btn {
-    padding: 10px 20px; cursor: pointer; font-size: 13px;
-    background: none; border: none; color: var(--text-muted);
-    border-bottom: 2px solid transparent; transition: all 0.2s;
-    font-family: 'Inter', sans-serif;
-  }
-  .tab-btn:hover { color: var(--text); }
-  .tab-btn.active { color: var(--cyan); border-bottom-color: var(--cyan); }
-  .tab-panel { display: none; padding: 24px; background: var(--surface); border: 1px solid var(--border); border-top: none; border-radius: 0 0 8px 8px; }
-  .tab-panel.active { display: block; }
+.folder-icon { font-size: 32px; flex-shrink: 0; transition: transform .2s; }
+.folder-num {
+  font-family: var(--mono); font-size: 10px; color: var(--cyan2);
+  letter-spacing: 1px; margin-bottom: 6px;
+}
+.folder-title { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 5px; }
+.folder-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
 
-  /* ─── DIFF BOX (VS) ─── */
-  .vs-grid {
-    display: grid; grid-template-columns: 1fr auto 1fr; gap: 0; align-items: stretch;
-    margin: 24px 0;
-  }
-  .vs-col {
-    background: var(--surface); border: 1px solid var(--border);
-    padding: 24px; border-radius: 8px 0 0 8px;
-  }
-  .vs-col:last-child { border-radius: 0 8px 8px 0; }
-  .vs-divider {
-    display: flex; align-items: center; justify-content: center;
-    background: var(--surface2); border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border); padding: 0 16px;
-    font-weight: 700; color: var(--text-muted); font-size: 13px;
-  }
-  .vs-col-title { font-size: 13px; font-weight: 700; margin-bottom: 14px; }
-  .vs-col ul { list-style: none; }
-  .vs-col li { font-size: 13px; color: var(--text-muted); padding: 5px 0; border-bottom: 1px solid var(--border); line-height: 1.5; }
-  .vs-col li:last-child { border-bottom: none; }
-  .vs-col li::before { content: '›'; margin-right: 8px; }
+.os-challenge {
+  background: linear-gradient(135deg, #1a0a30, #0a1628);
+  border: 1px solid var(--purple); border-radius: 10px;
+  padding: 18px 28px; cursor: pointer; width: 100%; max-width: 740px;
+  display: flex; align-items: center; gap: 16px;
+  transition: all .25s;
+}
+.os-challenge:hover { box-shadow: 0 0 24px rgba(168,85,247,.3); transform: translateY(-2px); }
+.os-challenge .ch-icon { font-size: 28px; }
+.os-challenge .ch-text h4 { font-size: 15px; color: var(--purple); font-weight: 700; }
+.os-challenge .ch-text p { font-size: 12px; color: var(--muted); }
+.os-challenge .ch-arrow { margin-left: auto; color: var(--purple); font-size: 20px; }
 
-  /* ─── PROBLEM CARDS ─── */
-  .problem-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 8px; overflow: hidden; margin: 16px 0;
-    cursor: pointer; transition: border-color 0.2s;
-  }
-  .problem-card:hover { border-color: var(--cyan-dim); }
-  .problem-header {
-    display: flex; align-items: center; gap: 16px;
-    padding: 18px 24px; background: var(--surface2);
-  }
-  .problem-num {
-    width: 36px; height: 36px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 14px; font-weight: 700; flex-shrink: 0;
-  }
-  .problem-header h4 { font-size: 15px; font-weight: 600; color: #fff; }
-  .problem-header .pico { font-size: 10px; color: var(--text-muted); }
-  .problem-body { padding: 20px 24px; font-size: 13px; line-height: 1.8; color: var(--text-muted); }
-  .example-box {
-    background: var(--bg); border: 1px dashed var(--border);
-    border-radius: 6px; padding: 14px; margin-top: 12px;
-    font-size: 12px; line-height: 1.7;
-  }
-  .example-label { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--amber); margin-bottom: 6px; }
+/* ══════════════════════════════
+   CONTENT SCREENS (2-6)
+══════════════════════════════ */
+.content-screen {
+  background: var(--bg); flex-direction: column;
+}
 
-  /* ─── SUMMARY TIMELINE ─── */
-  .timeline { position: relative; padding-left: 32px; margin: 24px 0; }
-  .timeline::before {
-    content: ''; position: absolute; left: 8px; top: 4px; bottom: 4px;
-    width: 2px; background: linear-gradient(180deg, var(--cyan) 0%, var(--purple) 100%);
-  }
-  .timeline-item { position: relative; margin-bottom: 24px; }
-  .timeline-dot {
-    position: absolute; left: -28px; top: 4px;
-    width: 12px; height: 12px; border-radius: 50%;
-    border: 2px solid; background: var(--bg);
-  }
-  .timeline-item h5 { font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 4px; }
-  .timeline-item p { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+/* Top nav bar */
+.top-nav {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 12px 24px; display: flex; align-items: center; gap: 16px;
+  position: sticky; top: 0; z-index: 100;
+}
+.btn-back {
+  background: none; border: 1px solid var(--border); color: var(--cyan2);
+  font-family: var(--mono); font-size: 11px; padding: 6px 14px;
+  border-radius: 4px; cursor: pointer; transition: all .2s;
+  letter-spacing: 1px;
+}
+.btn-back:hover { border-color: var(--cyan); color: var(--cyan); }
+.top-nav-title {
+  font-family: var(--mono); font-size: 13px; color: var(--text);
+}
+.top-nav-path { font-size: 11px; color: var(--muted); margin-left: auto; }
 
-  /* ─── CITATIONS ─── */
-  .citation { font-size: 12px; color: var(--text-muted); font-style: italic; margin-top: 8px; }
-  .apa-ref { font-size: 12px; color: var(--text-muted); line-height: 1.7; margin-bottom: 8px; padding-left: 24px; text-indent: -24px; }
+/* Progress bar */
+.read-progress {
+  height: 2px; background: var(--border);
+}
+.read-progress-fill {
+  height: 100%; background: linear-gradient(90deg, var(--cyan), var(--purple));
+  width: 0%; transition: width .2s;
+}
 
-  /* ─── PROGRESS BAR ─── */
-  #progress-bar {
-    position: fixed; top: 0; left: 260px; right: 0; height: 3px;
-    background: var(--border); z-index: 200;
-  }
-  #progress-fill {
-    height: 100%; background: linear-gradient(90deg, var(--cyan), var(--purple));
-    width: 0%; transition: width 0.1s;
-  }
+/* Content body */
+.content-body {
+  max-width: 860px; width: 100%; margin: 0 auto;
+  padding: 48px 28px 80px;
+}
 
-  /* ─── HAMBURGER ─── */
-  #menu-toggle {
-    display: none; position: fixed; top: 12px; left: 12px;
-    z-index: 300; background: var(--surface); border: 1px solid var(--border);
-    color: var(--text); padding: 8px; border-radius: 6px; cursor: pointer;
-    font-size: 18px;
-  }
+/* Section hero */
+.sec-hero {
+  margin-bottom: 40px;
+}
+.sec-tag {
+  font-family: var(--mono); font-size: 10px; color: var(--cyan2);
+  letter-spacing: 3px; text-transform: uppercase; margin-bottom: 12px;
+}
+.sec-title {
+  font-family: var(--serif); font-size: clamp(26px,4vw,42px);
+  font-weight: 900; color: #fff; line-height: 1.1; margin-bottom: 14px;
+}
+.sec-title span { color: var(--cyan); }
+.sec-intro {
+  font-size: 14px; color: var(--muted); line-height: 1.8; max-width: 680px;
+}
 
-  /* ─── BADGE ─── */
-  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
+/* Divider */
+.divider {
+  height: 1px; background: linear-gradient(90deg, var(--cyan2), transparent);
+  margin: 32px 0;
+}
 
-  /* ─── TURING BOX ─── */
-  .turing-machine {
-    background: var(--bg); border: 1px solid var(--cyan-dim);
-    border-radius: 8px; padding: 20px; margin: 20px 0;
-    font-family: 'Courier New', monospace; font-size: 13px;
-  }
-  .turing-tape {
-    display: flex; gap: 2px; margin: 12px 0;
-  }
-  .tape-cell {
-    width: 36px; height: 36px; border: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 14px; font-weight: 700; border-radius: 3px;
-    background: var(--surface); color: var(--text);
-    transition: all 0.3s;
-  }
-  .tape-cell.active { background: var(--cyan); color: #000; border-color: var(--cyan); }
-  .tape-label { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+/* ── Highlight / Quote boxes ── */
+.hbox {
+  background: rgba(0,255,224,.05); border-left: 3px solid var(--cyan);
+  border-radius: 0 8px 8px 0; padding: 18px 22px; margin: 24px 0;
+  font-size: 13.5px; line-height: 1.8; color: var(--text);
+}
+.hbox strong { color: var(--cyan); }
 
-  /* ─── MINI-QUIZ ─── */
-  .quiz-section { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 28px; margin: 24px 0; }
-  .quiz-question { font-size: 15px; font-weight: 600; color: #fff; margin-bottom: 16px; }
-  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
-  .quiz-option {
-    background: var(--surface2); border: 1px solid var(--border);
-    border-radius: 6px; padding: 12px 16px; cursor: pointer;
-    font-size: 13px; color: var(--text-muted); transition: all 0.2s;
-  }
-  .quiz-option:hover { border-color: var(--cyan-dim); color: var(--text); }
-  .quiz-option.correct { background: rgba(16,185,129,0.15); border-color: var(--green); color: var(--green); }
-  .quiz-option.wrong { background: rgba(239,68,68,0.1); border-color: var(--red); color: var(--red); }
-  .quiz-feedback { margin-top: 14px; font-size: 13px; line-height: 1.7; padding: 12px 16px; border-radius: 6px; display: none; }
-  .quiz-feedback.show { display: block; }
-  .quiz-btn { margin-top: 14px; background: var(--cyan); color: #000; font-weight: 700; font-size: 13px; padding: 9px 22px; border: none; border-radius: 6px; cursor: pointer; }
+.qbox {
+  background: var(--surface2); border-left: 3px solid var(--amber);
+  border-radius: 0 8px 8px 0; padding: 18px 22px; margin: 24px 0;
+  font-style: italic; font-size: 13.5px; line-height: 1.8;
+}
+.qbox cite { display: block; font-style: normal; font-size: 11px; color: var(--muted); margin-top: 8px; }
 
-  /* ─── RESPONSIVE ─── */
-  @media (max-width: 900px) {
-    #sidebar { transform: translateX(-260px); }
-    #sidebar.open { transform: translateX(0); }
-    #main { margin-left: 0; }
-    #progress-bar { left: 0; }
-    #menu-toggle { display: block; }
-    .hero { padding: 60px 24px 40px; }
-    .hero h1 { font-size: 34px; }
-    .section { padding: 40px 24px; }
-    .card-grid-2, .card-grid-3 { grid-template-columns: 1fr; }
-    .vs-grid { grid-template-columns: 1fr; }
-    .vs-divider { border: 1px solid var(--border); padding: 10px; }
-    .flow { flex-direction: column; }
-    .flow-arrow { transform: rotate(90deg); }
-  }
+/* ── Cards ── */
+.cards { display: grid; gap: 14px; margin: 20px 0; }
+.cards-2 { grid-template-columns: 1fr 1fr; }
+.cards-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 22px;
+  transition: border-color .2s, transform .2s;
+}
+.card:hover { border-color: var(--cyan2); transform: translateY(-2px); }
+.card-ico { font-size: 26px; margin-bottom: 10px; }
+.card-title { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 7px; }
+.card-body { font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+
+/* ── VS grid ── */
+.vs-wrap { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0; margin: 24px 0; }
+.vs-col { background: var(--surface); border: 1px solid var(--border); padding: 24px; }
+.vs-col:first-child { border-radius: 10px 0 0 10px; border-right: none; }
+.vs-col:last-child  { border-radius: 0 10px 10px 0; border-left: none; }
+.vs-mid {
+  background: var(--surface2); display: flex; align-items: center;
+  justify-content: center; padding: 0 14px;
+  font-family: var(--mono); font-weight: 700; color: var(--muted); font-size: 13px;
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+}
+.vs-head { font-size: 13px; font-weight: 700; margin-bottom: 14px; }
+.vs-col ul { list-style: none; }
+.vs-col li { font-size: 12.5px; color: var(--muted); padding: 5px 0; border-bottom: 1px solid var(--border); line-height: 1.5; }
+.vs-col li:last-child { border-bottom: none; }
+.vs-col li::before { content: '›'; margin-right: 8px; color: var(--cyan2); }
+
+/* ── Accordion ── */
+.acc { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin: 12px 0; }
+.acc-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 15px 20px; cursor: pointer; background: var(--surface);
+  transition: background .2s; user-select: none;
+}
+.acc-head:hover { background: var(--surface2); }
+.acc-head h4 { font-size: 13.5px; font-weight: 600; color: var(--text); }
+.acc-arrow { color: var(--cyan); font-size: 16px; transition: transform .3s; }
+.acc-arrow.open { transform: rotate(180deg); }
+.acc-body { max-height: 0; overflow: hidden; transition: max-height .4s ease; background: var(--surface2); }
+.acc-body.open { max-height: 1000px; }
+.acc-content { padding: 20px; font-size: 13px; line-height: 1.8; color: var(--muted); }
+
+/* ── Example box ── */
+.eg-box {
+  background: var(--bg); border: 1px dashed var(--border);
+  border-radius: 6px; padding: 14px; margin-top: 12px;
+}
+.eg-label { font-family: var(--mono); font-size: 10px; color: var(--amber); letter-spacing: 1px; margin-bottom: 6px; }
+
+/* ── Problem cards (expandable) ── */
+.prob { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin: 14px 0; overflow: hidden; cursor: pointer; transition: border-color .2s; }
+.prob:hover { border-color: var(--cyan2); }
+.prob-head { display: flex; align-items: center; gap: 14px; padding: 16px 20px; background: var(--surface2); }
+.prob-num { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+.prob-head h4 { font-size: 14px; font-weight: 600; color: #fff; }
+.prob-sub { font-size: 11px; color: var(--muted); }
+.prob-toggle { margin-left: auto; font-size: 20px; }
+.prob-body { display: none; padding: 20px; font-size: 13px; line-height: 1.8; color: var(--muted); }
+
+/* ── TOTE Simulator ── */
+.tote-wrap { margin: 24px 0; }
+.tote-steps { display: flex; flex-direction: column; gap: 0; }
+.tote-step {
+  display: flex; align-items: stretch; gap: 0; opacity: .35;
+  transition: opacity .3s;
+}
+.tote-step.active { opacity: 1; }
+.tote-step.done { opacity: .7; }
+
+.tote-left {
+  display: flex; flex-direction: column; align-items: center; width: 60px; flex-shrink: 0;
+}
+.tote-circle {
+  width: 48px; height: 48px; border-radius: 50%;
+  border: 2px solid var(--border); background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 11px; font-weight: 700;
+  transition: all .3s; flex-shrink: 0;
+}
+.tote-step.active .tote-circle { border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 16px rgba(0,255,224,.3); }
+.tote-step.done .tote-circle { background: var(--cyan); color: #060d14; border-color: var(--cyan); }
+.tote-line { width: 2px; background: var(--border); flex: 1; min-height: 20px; }
+.tote-step.done .tote-line { background: var(--cyan2); }
+
+.tote-right {
+  flex: 1; padding: 8px 0 24px 16px;
+}
+.tote-label { font-family: var(--mono); font-size: 12px; color: var(--cyan2); margin-bottom: 4px; }
+.tote-title { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+.tote-desc { font-size: 13px; color: var(--muted); line-height: 1.6; display: none; }
+.tote-step.active .tote-desc { display: block; }
+.tote-step.done .tote-desc { display: block; }
+
+.tote-btn {
+  margin-top: 16px; background: var(--cyan); color: #060d14;
+  font-family: var(--mono); font-size: 12px; font-weight: 700;
+  padding: 10px 24px; border: none; border-radius: 4px; cursor: pointer;
+  letter-spacing: 1px; transition: all .2s;
+  box-shadow: 0 0 16px rgba(0,255,224,.3);
+}
+.tote-btn:hover { transform: scale(1.04); }
+.tote-btn:disabled { background: var(--surface2); color: var(--muted); box-shadow: none; cursor: default; transform: none; }
+
+.tote-success {
+  display: none; text-align: center; padding: 20px;
+  background: rgba(0,255,136,.08); border: 1px solid var(--green);
+  border-radius: 8px; margin-top: 16px;
+}
+.tote-success h4 { font-family: var(--mono); color: var(--green); font-size: 16px; margin-bottom: 8px; }
+.tote-success p { font-size: 13px; color: var(--muted); }
+
+/* ── Turing machine ── */
+.turing-box {
+  background: var(--bg); border: 1px solid var(--cyan2); border-radius: 8px;
+  padding: 20px; margin: 20px 0; font-family: var(--mono);
+}
+.turing-tape { display: flex; gap: 3px; margin: 12px 0; flex-wrap: wrap; }
+.t-cell {
+  width: 38px; height: 38px; border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; border-radius: 4px;
+  background: var(--surface); color: var(--text);
+  transition: all .25s;
+}
+.t-cell.active { background: var(--cyan); color: #060d14; border-color: var(--cyan); box-shadow: 0 0 12px rgba(0,255,224,.5); }
+.turing-btn {
+  background: rgba(0,255,224,.1); border: 1px solid var(--cyan2);
+  color: var(--cyan); padding: 7px 18px; border-radius: 4px;
+  font-family: var(--mono); font-size: 12px; cursor: pointer;
+  transition: all .2s;
+}
+.turing-btn:hover { background: rgba(0,255,224,.2); }
+
+/* ══════════════════════════════
+   QUIZ SCREEN
+══════════════════════════════ */
+#s6 { background: var(--bg); }
+
+.quiz-wrap { max-width: 680px; margin: 0 auto; padding: 40px 28px 80px; }
+.quiz-header { text-align: center; margin-bottom: 40px; }
+.quiz-header h2 { font-family: var(--serif); font-size: 32px; color: #fff; margin-bottom: 8px; }
+.quiz-header p { font-size: 13px; color: var(--muted); }
+
+.q-block { margin-bottom: 32px; }
+.q-num { font-family: var(--mono); font-size: 10px; color: var(--cyan2); letter-spacing: 2px; margin-bottom: 10px; }
+.q-text { font-size: 15px; font-weight: 600; color: #fff; margin-bottom: 16px; line-height: 1.5; }
+.q-opts { display: flex; flex-direction: column; gap: 10px; }
+.q-opt {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 13px 18px; cursor: pointer;
+  font-size: 13px; color: var(--muted); transition: all .2s;
+  display: flex; align-items: center; gap: 12px;
+}
+.q-opt:hover { border-color: var(--cyan2); color: var(--text); }
+.q-opt .opt-key {
+  font-family: var(--mono); font-size: 11px; font-weight: 700;
+  color: var(--cyan2); min-width: 18px;
+}
+.q-opt.correct { background: rgba(0,255,136,.1); border-color: var(--green); color: var(--green); }
+.q-opt.wrong   { background: rgba(255,71,87,.08); border-color: var(--red); color: var(--red); }
+.q-fb { display: none; margin-top: 12px; font-size: 13px; line-height: 1.7; padding: 12px 16px; border-radius: 6px; }
+.q-fb.show { display: block; }
+.q-fb.ok  { background: rgba(0,255,136,.08); border: 1px solid var(--green); color: var(--green); }
+.q-fb.err { background: rgba(255,71,87,.08); border: 1px solid var(--red); color: var(--red); }
+
+.quiz-result {
+  display: none; text-align: center; padding: 40px 24px;
+  background: var(--surface); border: 1px solid var(--cyan);
+  border-radius: 12px; margin-top: 32px;
+}
+.quiz-result.show { display: block; }
+.result-title { font-family: var(--mono); font-size: 22px; color: var(--cyan); margin-bottom: 12px; }
+.result-score { font-size: 48px; font-weight: 900; color: #fff; margin-bottom: 8px; }
+.result-msg { font-size: 13px; color: var(--muted); line-height: 1.7; margin-bottom: 24px; }
+.btn-reset {
+  background: none; border: 1px solid var(--cyan); color: var(--cyan);
+  font-family: var(--mono); font-size: 12px; padding: 10px 24px;
+  border-radius: 4px; cursor: pointer; letter-spacing: 1px; transition: all .2s;
+  margin-right: 10px;
+}
+.btn-reset:hover { background: rgba(0,255,224,.08); }
+.btn-menu2 {
+  background: var(--cyan); color: #060d14; border: none;
+  font-family: var(--mono); font-size: 12px; font-weight: 700;
+  padding: 10px 24px; border-radius: 4px; cursor: pointer;
+  letter-spacing: 1px; transition: all .2s;
+}
+.btn-menu2:hover { transform: scale(1.04); }
+
+/* ── REFERENCES ── */
+.apa-box { margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--border); }
+.apa-box h3 { font-family: var(--mono); font-size: 11px; color: var(--cyan2); letter-spacing: 2px; margin-bottom: 16px; }
+.apa-ref { font-size: 12px; color: var(--muted); line-height: 1.8; margin-bottom: 10px; padding-left: 20px; text-indent: -20px; }
+
+/* ── TAG badges ── */
+.tag {
+  display: inline-block; font-size: 10px; font-weight: 600; font-family: var(--mono);
+  padding: 3px 10px; border-radius: 2px; letter-spacing: 1px; text-transform: uppercase;
+}
+.tag-c { background: rgba(0,255,224,.1); color: var(--cyan); }
+.tag-a { background: rgba(245,158,11,.1); color: var(--amber); }
+.tag-g { background: rgba(0,255,136,.1); color: var(--green); }
+.tag-p { background: rgba(168,85,247,.1); color: var(--purple); }
+.tag-r { background: rgba(255,71,87,.1); color: var(--red); }
+
+/* ── Responsive ── */
+@media (max-width: 700px) {
+  .os-folders { grid-template-columns: 1fr; }
+  .cards-2, .cards-3 { grid-template-columns: 1fr; }
+  .vs-wrap { grid-template-columns: 1fr; }
+  .vs-mid { border: 1px solid var(--border); padding: 10px; }
+  .vs-col:first-child { border-radius: 10px 10px 0 0; border-right: 1px solid var(--border); border-bottom: none; }
+  .vs-col:last-child  { border-radius: 0 0 10px 10px; border-left: 1px solid var(--border); border-top: none; }
+}
 </style>
 </head>
 <body>
 
-<div id="progress-bar"><div id="progress-fill"></div></div>
-<button id="menu-toggle" onclick="toggleMenu()">☰</button>
-
-<!-- SIDEBAR -->
-<nav id="sidebar">
-  <div class="logo-bar">
-    <div class="book-tag">Capítulo 3 · Psicología Cognitiva</div>
-    <h2>La Metáfora del Ordenador</h2>
-    <div class="autor">De Vega Rodríguez, M. — en Delclaux & Seoane (1982)</div>
+<!-- ════════════════════════════════════════
+     SCREEN 0 — BOOT / PORTADA
+════════════════════════════════════════ -->
+<div class="screen active" id="s0">
+  <div class="boot-grid"></div>
+  <div class="boot-tag">Sistema cognitivo · Cargando...</div>
+  <h1 class="boot-title">¿Somos<br><span>Computadoras</span><br>Humanas?</h1>
+  <p class="boot-sub">Explora los fundamentos de la Psicología Cognitiva y la metáfora del ordenador de forma autónoma, interactiva y rigurosa.</p>
+  <div class="boot-meta">
+    <span>AUTOR:</span> De Vega Rodríguez, M.<br>
+    <span>FUENTE:</span> Delclaux &amp; Seoane (Eds.), 1982 · Cap. 3, pp. 63–81<br>
+    <span>EDITORIAL:</span> Ediciones Pirámide, Madrid
   </div>
+  <button class="btn-start" onclick="go('s1')">
+    [ ENTRAR AL SISTEMA ] <span class="boot-blink"></span>
+  </button>
+</div>
 
-  <div class="nav-section-label">Contenido</div>
-  <a class="nav-item active" href="#intro" onclick="setActive(this)">
-    <span class="nav-num">00</span> Introducción
-  </a>
-  <a class="nav-item" href="#version" onclick="setActive(this)">
-    <span class="nav-num">01</span> Versión Débil vs Fuerte
-  </a>
-  <a class="nav-item" href="#modelos" onclick="setActive(this)">
-    <span class="nav-num">02</span> Modelos de Ordenador
-  </a>
-  <a class="nav-item" href="#problemas" onclick="setActive(this)">
-    <span class="nav-num">03</span> Problemas y Límites
-  </a>
-  <a class="nav-item" href="#resumen" onclick="setActive(this)">
-    <span class="nav-num">04</span> Resumen
-  </a>
-  <a class="nav-item" href="#quiz" onclick="setActive(this)">
-    <span class="nav-num">✦</span> Autoevaluación
-  </a>
-  <a class="nav-item" href="#referencias" onclick="setActive(this)">
-    <span class="nav-num">ref</span> Referencias APA
-  </a>
-
-  <div style="padding: 20px; margin-top: auto; border-top: 1px solid var(--border);">
-    <div style="font-size: 11px; color: var(--text-muted); line-height: 1.6;">
-      Páginas 63–81 · Material de estudio autónomo
+<!-- ════════════════════════════════════════
+     SCREEN 1 — MENÚ / OS DESKTOP
+════════════════════════════════════════ -->
+<div class="screen" id="s1">
+  <div class="os-bar">
+    <div class="os-dots">
+      <span style="background:#ff5f57"></span>
+      <span style="background:#febc2e"></span>
+      <span style="background:#28c840"></span>
+    </div>
+    <div class="os-title">PSICOG_OS v1.0 — Sistema Cognitivo Activo</div>
+    <div class="os-time" id="clock"></div>
+  </div>
+  <div class="os-desktop">
+    <div class="os-greeting">
+      <h2>Selecciona un módulo para explorar</h2>
+      <p>Material de estudio autónomo · Capítulo 3</p>
+    </div>
+    <div class="os-folders">
+      <div class="folder" onclick="go('s2')">
+        <div class="folder-icon">🧠</div>
+        <div>
+          <div class="folder-num">MÓDULO 01</div>
+          <div class="folder-title">¿Qué es la Metáfora?</div>
+          <div class="folder-desc">Analogía funcional mente–ordenador. Origen en Turing (1937). Hardware vs. software.</div>
+        </div>
+      </div>
+      <div class="folder" onclick="go('s3')">
+        <div class="folder-icon">⚖️</div>
+        <div>
+          <div class="folder-num">MÓDULO 02</div>
+          <div class="folder-title">Las Dos Versiones</div>
+          <div class="folder-desc">Versión débil (Psicología Cognitiva) vs. fuerte (Ciencia Cognitiva / IA).</div>
+        </div>
+      </div>
+      <div class="folder" onclick="go('s4')">
+        <div class="folder-icon">⚙️</div>
+        <div>
+          <div class="folder-num">MÓDULO 03</div>
+          <div class="folder-title">Modelos &amp; Simulación</div>
+          <div class="folder-desc">Simulación vs. IA. Declarativo vs. Procedural. Simulador T.O.T.E. interactivo.</div>
+        </div>
+      </div>
+      <div class="folder" onclick="go('s5')">
+        <div class="folder-icon">⚠️</div>
+        <div>
+          <div class="folder-num">MÓDULO 04</div>
+          <div class="folder-title">Límites de la Metáfora</div>
+          <div class="folder-desc">Los 4 grandes problemas: generalidad, divergencias, indeterminación y conciencia.</div>
+        </div>
+      </div>
+    </div>
+    <div class="os-challenge" onclick="go('s6')">
+      <div class="ch-icon">🎮</div>
+      <div class="ch-text">
+        <h4>DESAFÍO FINAL — Autoevaluación del Sistema</h4>
+        <p>Pon a prueba tu comprensión con 4 preguntas interactivas</p>
+      </div>
+      <div class="ch-arrow">▶</div>
     </div>
   </div>
-</nav>
+</div>
 
-<!-- MAIN -->
-<main id="main">
+<!-- ════════════════════════════════════════
+     SCREEN 2 — MÓDULO 01: LA METÁFORA
+════════════════════════════════════════ -->
+<div class="screen content-screen" id="s2">
+  <div class="top-nav">
+    <button class="btn-back" onclick="go('s1')">← MENÚ</button>
+    <span class="top-nav-title">MÓDULO 01 — ¿Qué es la Metáfora del Ordenador?</span>
+    <span class="top-nav-path">Cap. 3 · pp. 63–65</span>
+  </div>
+  <div class="read-progress"><div class="read-progress-fill" id="rp2"></div></div>
+  <div class="content-body" onscroll="updateProgress('rp2',this)" id="cb2">
 
-  <!-- HERO -->
-  <section class="hero" id="top">
-    <div class="hero-tag">Psicología Cognitiva y Procesamiento de la Información</div>
-    <h1>La Metáfora del <span>Ordenador</span></h1>
-    <p class="hero-sub">Implicaciones y límites de la analogía mente–máquina en la psicología cognitiva contemporánea. Un análisis sistemático del paradigma computacional.</p>
-    <div class="hero-meta">
-      <div class="meta-pill"><div class="dot" style="background:var(--cyan)"></div> Autor: Manuel de Vega Rodríguez</div>
-      <div class="meta-pill"><div class="dot" style="background:var(--amber)"></div> Cap. 3, pp. 63–81</div>
-      <div class="meta-pill"><div class="dot" style="background:var(--green)"></div> Delclaux & Seoane (1982)</div>
-      <div class="meta-pill"><div class="dot" style="background:var(--purple)"></div> Ediciones Pirámide, Madrid</div>
-    </div>
-  </section>
-
-  <!-- SECCIÓN 0 — INTRODUCCIÓN -->
-  <section class="section" id="intro">
-    <div class="section-header">
-      <span class="section-num">00</span>
-      <h2 class="section-title">Introducción: ¿Qué es la Metáfora?</h2>
-      <div class="section-line"></div>
+    <div class="sec-hero">
+      <div class="sec-tag">Módulo 01 · Concepto Central</div>
+      <h1 class="sec-title">La Metáfora del <span>Ordenador</span></h1>
+      <p class="sec-intro">La psicología cognitiva se construyó sobre una analogía poderosa: la mente humana y el ordenador son sistemas que procesan información de manera funcionalmente equivalente.</p>
     </div>
 
-    <div class="highlight">
-      <strong>Definición central:</strong> La metáfora del ordenador postula que <strong>la mente humana y el ordenador son sistemas de procesamiento funcionalmente equivalentes</strong>; ambos son procesadores de propósito general que operan con símbolos y representaciones (De Vega Rodríguez, 1982, p. 63).
+    <div class="hbox">
+      <strong>Definición central:</strong> La mente y el ordenador son <strong>procesadores de propósito general</strong> que operan con símbolos y representaciones. La similitud es <strong>funcional</strong> — opera a nivel de software — no física. El hardware (neuronas vs. circuitos) es irrelevante para la comparación (De Vega Rodríguez, 1982, p. 63).
     </div>
 
-    <div class="card-grid card-grid-3" style="margin-top:24px;">
+    <div class="cards cards-2" style="margin-top:28px;">
       <div class="card">
-        <div class="card-icon">🧠</div>
-        <div class="card-title">La Mente</div>
-        <div class="card-body">Sistema que codifica, almacena, organiza y recupera información simbólica mediante estructuras neurales.</div>
-        <span class="card-tag tag-cyan">Procesador biológico</span>
-      </div>
-      <div class="card" style="border-color:var(--amber); border-style:dashed;">
-        <div class="card-icon" style="text-align:center">≡</div>
-        <div class="card-title" style="text-align:center; color:var(--amber)">Analogía funcional</div>
-        <div class="card-body" style="text-align:center">Similitud a nivel de <strong>software</strong>. El hardware (neuronas vs. circuitos) es irrelevante.</div>
+        <div class="card-ico">🧠</div>
+        <div class="card-title">La Mente — Hardware biológico</div>
+        <div class="card-body">Neuronas y redes neurales como soporte físico. Pero lo relevante son los <strong style="color:#cde4ff">procesos</strong>: codificar, almacenar, organizar y recuperar información simbólica.</div>
+        <div style="margin-top:10px"><span class="tag tag-c">Software mental</span></div>
       </div>
       <div class="card">
-        <div class="card-icon">💻</div>
-        <div class="card-title">El Ordenador</div>
-        <div class="card-body">Máquina que procesa símbolos discretos según reglas explícitas: codificación, almacenamiento, recuperación.</div>
-        <span class="card-tag tag-amber">Procesador artificial</span>
+        <div class="card-ico">💻</div>
+        <div class="card-title">El Ordenador — Hardware artificial</div>
+        <div class="card-body">Circuitos integrados como soporte físico. Sus procesos también son: codificar, almacenar, organizar y recuperar información simbólica.</div>
+        <div style="margin-top:10px"><span class="tag tag-a">Software computacional</span></div>
       </div>
     </div>
 
-    <h3 style="font-size:18px;color:#fff;margin:32px 0 16px;">El origen: La máquina de Turing</h3>
+    <div class="divider"></div>
+    <h3 style="font-size:18px;color:#fff;margin-bottom:16px;">El origen: la Máquina de Turing (1937)</h3>
 
-    <div class="turing-machine">
-      <div class="tape-label">🖥 Máquina Universal de Turing (1937) — simulación conceptual</div>
+    <div class="turing-box">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px;font-family:var(--mono);">▶ MÁQUINA UNIVERSAL DE TURING — Cinta de símbolos</div>
       <div class="turing-tape">
-        <div class="tape-cell">0</div>
-        <div class="tape-cell">1</div>
-        <div class="tape-cell active" id="tc-active">B</div>
-        <div class="tape-cell">1</div>
-        <div class="tape-cell">0</div>
-        <div class="tape-cell">0</div>
-        <div class="tape-cell">1</div>
+        <div class="t-cell">0</div><div class="t-cell">1</div>
+        <div class="t-cell" id="tc0">B</div>
+        <div class="t-cell">1</div><div class="t-cell">0</div>
+        <div class="t-cell">0</div><div class="t-cell">1</div>
       </div>
-      <div style="font-size:12px;color:var(--text-muted);margin-top:8px;">
-        Operaciones: borrar • registrar • marcar • correr cinta • cambiar estado
-      </div>
-      <button onclick="animateTuring()" style="margin-top:12px;background:rgba(0,212,255,0.15);border:1px solid var(--cyan);color:var(--cyan);padding:6px 16px;border-radius:4px;cursor:pointer;font-size:12px;">▶ Animar cinta</button>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:12px;">Operaciones básicas: borrar · registrar · marcar · correr cinta · cambiar estado</div>
+      <button class="turing-btn" onclick="animTuring()">▶ Animar cinta</button>
     </div>
 
-    <div class="quote-box">
-      "La analogía entre mente y ordenador es <strong>funcional y no física</strong>; la similitud se establece a nivel de software, mientras que el hardware resulta irrelevante."
-      <div class="quote-cite">De Vega Rodríguez (1982, p. 64)</div>
-    </div>
-
-    <div class="card-grid card-grid-2" style="margin-top:20px;">
-      <div class="card">
-        <div class="card-title">🚀 Funciones de la Metáfora</div>
-        <div class="card-body">
-          <p>• <strong>Heurístico teórico:</strong> fuente de hipótesis y herramienta conceptual</p>
-          <p style="margin-top:6px;">• <strong>Notación formal:</strong> diagramas de flujo, sistemas de producción</p>
-          <p style="margin-top:6px;">• <strong>Superación del impasse:</strong> permite estudiar procesos mentales superando el conductismo</p>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-title">📌 Ejemplo cotidiano</div>
-        <div class="card-body">
-          Cuando memorizas un número de teléfono, tu cerebro actúa como un ordenador: <strong>codifica</strong> los dígitos (input), los <strong>almacena</strong> en memoria (RAM/disco), y los <strong>recupera</strong> cuando marcas (output). La diferencia es que tú sí agrupas por prefijos de ciudad — el ordenador no, a menos que se programe.
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECCIÓN 1 — VERSIÓN DÉBIL VS FUERTE -->
-  <section class="section" id="version">
-    <div class="section-header">
-      <span class="section-num">01</span>
-      <h2 class="section-title">Versión Débil vs. Versión Fuerte</h2>
-      <div class="section-line"></div>
-    </div>
-
-    <p style="font-size:14px;color:var(--text-muted);margin-bottom:24px;line-height:1.7;">
-      La metáfora computacional no es monolítica. De Vega Rodríguez (1982) distingue dos grandes orientaciones con objetivos y métodos muy distintos:
+    <p style="font-size:13.5px;color:var(--muted);line-height:1.8;margin-bottom:20px;">
+      Turing (1937) demostró que cualquier proceso computable puede describirse como una secuencia de operaciones simples sobre símbolos. Esto sentó la base para postular que si la mente también opera con símbolos, podría describirse del mismo modo.
     </p>
 
-    <div class="vs-grid">
+    <div class="qbox">
+      "La analogía entre mente y ordenador es funcional y no física; la similitud se establece a nivel de <em>software</em>, mientras que el hardware resulta irrelevante."
+      <cite>De Vega Rodríguez (1982, p. 64)</cite>
+    </div>
+
+    <div class="divider"></div>
+    <h3 style="font-size:18px;color:#fff;margin-bottom:16px;">¿Para qué sirve la metáfora?</h3>
+
+    <div class="acc">
+      <div class="acc-head" onclick="toggleAcc(this)">
+        <h4>🔬 Como heurístico teórico — fuente de hipótesis</h4>
+        <span class="acc-arrow">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-content">
+          La metáfora permite al psicólogo cognitivo formular hipótesis sobre procesos internos usando terminología computacional: memoria de trabajo, buffer sensorial, procesamiento serial vs. paralelo. No se trata de afirmar que la mente ES un ordenador, sino de usar esa analogía como <strong style="color:#cde4ff">fuente generadora de ideas</strong> verificables empíricamente.
+          <div class="eg-box">
+            <div class="eg-label">💡 EJEMPLO</div>
+            El modelo de memoria de Atkinson y Shiffrin (1968) definió almacenes sensoriales, MCP y MLP inspirándose en la arquitectura computacional — y luego validó esas ideas con sujetos humanos reales.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc">
+      <div class="acc-head" onclick="toggleAcc(this)">
+        <h4>📐 Como notación formal — diagramas de flujo y PSG</h4>
+        <span class="acc-arrow">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-content">
+          Los diagramas de flujo permiten representar procesos cognitivos de forma precisa y verificable. Los Sistemas de Producción (PSG) permiten formalizar reglas mentales del tipo <strong style="color:#cde4ff">Condición → Acción</strong>. Esta notación formal obliga al teórico a ser explícito sobre cada paso del proceso, eliminando ambigüedades del lenguaje natural.
+          <div class="eg-box">
+            <div class="eg-label">💡 EJEMPLO</div>
+            Describir "la persona recuerda" es vago. Describir "si el ítem está en STM → recuperar en &lt;200ms; si no → buscar en LTM mediante red asociativa" es preciso, testeable y computacionalmente formalizable.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc">
+      <div class="acc-head" onclick="toggleAcc(this)">
+        <h4>🚀 Como superación del conductismo — la "caja negra" abierta</h4>
+        <span class="acc-arrow">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-content">
+          El conductismo solo estudiaba estímulos y respuestas observables, ignorando los procesos internos (la "caja negra"). La metáfora computacional legitimó el estudio de esos procesos: si el ordenador tiene estados internos representacionales, la mente también puede tenerlos y estudiarlos científicamente.
+          <div class="eg-box">
+            <div class="eg-label">💡 EJEMPLO COTIDIANO</div>
+            Cuando memorizas un número de teléfono: tu cerebro <strong style="color:#cde4ff">codifica</strong> los dígitos (input), los <strong style="color:#cde4ff">almacena</strong> temporalmente (RAM), y los <strong style="color:#cde4ff">recupera</strong> cuando marcas (output). El conductismo solo veía "escuchar número → marcar". La psicología cognitiva abre la caja y estudia todo lo que ocurre en medio.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="apa-box">
+      <h3>REFERENCIAS APA</h3>
+      <div class="apa-ref">De Vega Rodríguez, M. (1982). La metáfora del ordenador: implicaciones y límites. En I. Delclaux &amp; J. Seoane (Eds.), <em>Psicología cognitiva y procesamiento de la información</em> (pp. 63–81). Ediciones Pirámide.</div>
+      <div class="apa-ref">Turing, A. M. (1937). Computability and λ-definability. <em>Journal of Symbolic Logic, 2</em>, 153–164.</div>
+      <div class="apa-ref">Neisser, U. (1967). <em>Cognitive psychology</em>. Meredith Publishing Company.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN 3 — MÓDULO 02: DOS VERSIONES
+════════════════════════════════════════ -->
+<div class="screen content-screen" id="s3">
+  <div class="top-nav">
+    <button class="btn-back" onclick="go('s1')">← MENÚ</button>
+    <span class="top-nav-title">MÓDULO 02 — Las Dos Versiones de la Metáfora</span>
+    <span class="top-nav-path">Cap. 3 · pp. 65–68</span>
+  </div>
+  <div class="read-progress"><div class="read-progress-fill" id="rp3"></div></div>
+  <div class="content-body">
+
+    <div class="sec-hero">
+      <div class="sec-tag">Módulo 02 · El Duelo Teórico</div>
+      <h1 class="sec-title">Versión <span>Débil</span> vs. Versión <span>Fuerte</span></h1>
+      <p class="sec-intro">La metáfora computacional no es una idea única. De Vega Rodríguez distingue dos versiones con objetivos, métodos y criterios de verdad radicalmente distintos.</p>
+    </div>
+
+    <div class="vs-wrap">
       <div class="vs-col">
-        <div class="vs-col-title" style="color:var(--cyan)">🔵 Versión Débil — Psicología Cognitiva</div>
+        <div class="vs-head" style="color:var(--cyan)">🔵 VERSIÓN DÉBIL<br><small style="font-weight:400;font-size:11px;color:var(--muted)">Psicología Cognitiva</small></div>
         <ul>
-          <li>El ordenador es <strong>herramienta conceptual</strong> y formal</li>
-          <li>Se basa en <strong>investigación empírica</strong> con sujetos humanos</li>
-          <li>Elabora <strong>micromodelos</strong> con terminología computacional</li>
-          <li>Usa diagramas de flujo como notación</li>
-          <li>El comportamiento humano es la fuente principal de datos</li>
-          <li>Puede simular modelos en ordenador, pero no es obligatorio</li>
+          <li>El ordenador es <strong style="color:#cde4ff">herramienta conceptual</strong> y formal</li>
+          <li>Basada en <strong style="color:#cde4ff">investigación empírica</strong> con sujetos humanos</li>
+          <li>Elabora micromodelos con terminología computacional</li>
+          <li>Los datos conductuales son la fuente primaria</li>
+          <li>Acepta la existencia de la conciencia</li>
+          <li>La simulación en ordenador es <strong style="color:#cde4ff">opcional</strong></li>
         </ul>
       </div>
-      <div class="vs-divider">VS</div>
+      <div class="vs-mid">VS</div>
       <div class="vs-col">
-        <div class="vs-col-title" style="color:var(--amber)">🟡 Versión Fuerte — Ciencia Cognitiva / IA</div>
+        <div class="vs-head" style="color:var(--amber)">🟡 VERSIÓN FUERTE<br><small style="font-weight:400;font-size:11px;color:var(--muted)">Ciencia Cognitiva / IA</small></div>
         <ul>
-          <li>El ordenador y la mente son <strong>casos del mismo sistema</strong></li>
-          <li>Busca una descripción teórica <strong>universal</strong> (hardware irrelevante)</li>
-          <li>Interdisciplinar: IA, filosofía funcionalista, lingüística, psicología</li>
-          <li>Criterios formales (parsimonia, coherencia) sobre contraste empírico</li>
-          <li>Pylyshyn (1978): un buen programa IA da más que la investigación empírica</li>
+          <li>Mente y ordenador son <strong style="color:#cde4ff">casos del mismo sistema</strong></li>
+          <li>Busca descripción teórica <strong style="color:#cde4ff">universal y abstracta</strong></li>
+          <li>Interdisciplinar: IA, filosofía, lingüística, psicología</li>
+          <li>Criterios formales <strong style="color:#cde4ff">sobre</strong> el contraste empírico</li>
+          <li>Un buen programa IA equivale a una teoría psicológica</li>
           <li>La inteligencia es un fenómeno universal de sistemas complejos</li>
         </ul>
       </div>
     </div>
 
-    <div class="tab-container">
-      <div class="tab-buttons">
-        <button class="tab-btn active" onclick="openTab(this,'tab-psi')">Psicología Cognitiva</button>
-        <button class="tab-btn" onclick="openTab(this,'tab-cc')">Ciencia Cognitiva</button>
-        <button class="tab-btn" onclick="openTab(this,'tab-debate')">Debate de representaciones</button>
+    <div class="divider"></div>
+
+    <div class="acc">
+      <div class="acc-head" onclick="toggleAcc(this)">
+        <h4>🔵 Profundizar: Psicología Cognitiva (Versión Débil)</h4>
+        <span class="acc-arrow">▼</span>
       </div>
-      <div id="tab-psi" class="tab-panel active">
-        <p style="font-size:13px;color:var(--text-muted);line-height:1.8;">
-          La psicología cognitiva (versión débil) estudia el comportamiento inteligente humano y construye <strong>modelos interpretativos</strong> usando terminología computacional. Sus modelos incluyen representaciones, sistemas de memoria, procesos de codificación. El ordenador cumple un papel de apoyo conceptual y formal, pero los datos conductuales de sujetos humanos son la fuente primaria.
-        </p>
-        <div class="example-box">
-          <div class="example-label">💡 Ejemplo</div>
-          El modelo de memoria de Atkinson y Shiffrin (1968): define almacenes sensoriales, MCP y MLP como "componentes del sistema", inspirándose en la arquitectura del ordenador, pero validado con experimentos con personas reales.
-        </div>
-      </div>
-      <div id="tab-cc" class="tab-panel">
-        <p style="font-size:13px;color:var(--text-muted);line-height:1.8;">
-          La ciencia cognitiva (versión fuerte) postula que si dos sistemas se comportan igual, son idénticos bajo cierto nivel descriptivo abstracto. Así, un programa de IA que simule el comportamiento humano <em>sería</em> una teoría psicológica válida. Esta posición es mantenida por filósofos funcionalistas (Fodor, Dennett) y teóricos de la IA (Pylyshyn).
-        </p>
-        <div class="example-box">
-          <div class="example-label">💡 Ejemplo</div>
-          El programa ELIZA (Weizenbaum, 1966): simula conversación terapéutica. La versión fuerte diría que si sus respuestas son indistinguibles de las humanas, ELIZA "comprende" el lenguaje. La versión débil lo rechaza: no hay contraste empírico ni plausibilidad psicológica real.
-        </div>
-      </div>
-      <div id="tab-debate" class="tab-panel">
-        <p style="font-size:13px;color:var(--text-muted);line-height:1.8;">
-          Uno de los debates más encendidos entre ambas versiones es el formato de las <strong>representaciones mentales</strong>. La ciencia cognitiva defiende formatos <strong>proposicionales</strong> (abstractos, descriptivos, lógicos). La psicología cognitiva empírica defiende también representaciones <strong>analógicas o imaginativas</strong>, respaldadas por experimentos (rotación mental de imágenes, exploración visual).
-        </p>
-        <div class="card-grid card-grid-2" style="margin-top:12px;">
-          <div class="card" style="background:var(--bg)">
-            <div class="card-title" style="color:var(--purple)">Proposicionalistas</div>
-            <div class="card-body">Quillian (1969), Anderson & Bower (1973), Kintsch (1974), Pylyshyn (1976). Criterio: coherencia formal y parsimonia.</div>
-          </div>
-          <div class="card" style="background:var(--bg)">
-            <div class="card-title" style="color:var(--green)">Dualistas</div>
-            <div class="card-body">Paivio (1971), Kosslyn et al. (1979), Cooper & Shepard (1973). Criterio: correspondencia con datos empíricos de sujetos.</div>
+      <div class="acc-body">
+        <div class="acc-content">
+          La psicología cognitiva usa el ordenador como <strong style="color:#cde4ff">inspiración conceptual</strong>, no como modelo literal. Construye teorías sobre procesos humanos —memoria, percepción, lenguaje— usando terminología computacional, pero las valida siempre con datos de sujetos humanos reales. El comportamiento humano es la restricción principal de la teoría.
+          <div class="eg-box">
+            <div class="eg-label">💡 EJEMPLO</div>
+            El modelo de búsqueda serial de Sternberg (1969): usa terminología de "escaneo" computacional, pero se valida midiendo tiempos de reacción en personas reales. Si los datos no cuadran, el modelo se modifica.
           </div>
         </div>
       </div>
     </div>
-  </section>
 
-  <!-- SECCIÓN 2 — MODELOS DE ORDENADOR -->
-  <section class="section" id="modelos">
-    <div class="section-header">
-      <span class="section-num">02</span>
-      <h2 class="section-title">Modelos de Ordenador</h2>
-      <div class="section-line"></div>
+    <div class="acc">
+      <div class="acc-head" onclick="toggleAcc(this)">
+        <h4>🟡 Profundizar: Ciencia Cognitiva (Versión Fuerte)</h4>
+        <span class="acc-arrow">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-content">
+          Postula que si dos sistemas se comportan igual, son idénticos bajo cierto nivel descriptivo abstracto. La gran pregunta de Turing —<strong style="color:#cde4ff">¿pueden pensar las máquinas?</strong>— es el núcleo de esta versión. Si un programa produce salidas indistinguibles de las humanas, se lo considera psicológicamente equivalente.
+          <div class="eg-box">
+            <div class="eg-label">💡 EJEMPLO</div>
+            El programa ELIZA (Weizenbaum, 1966) simulaba conversación terapéutica. La versión fuerte diría: si sus respuestas son indistinguibles de las de un terapeuta humano, ELIZA "comprende". La versión débil rechaza esto: sin plausibilidad psicológica y contraste empírico, no es una teoría válida.
+          </div>
+        </div>
+      </div>
     </div>
 
-    <h3 style="font-size:17px;color:#fff;margin-bottom:16px;">2.1 Simulación vs. Inteligencia Artificial</h3>
+    <div class="acc">
+      <div class="acc-head" onclick="toggleAcc(this)">
+        <h4>💬 El debate sobre representaciones: ¿proposicionales o analógicas?</h4>
+        <span class="acc-arrow">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-content">
+          Uno de los debates más encendidos entre ambas versiones: ¿en qué formato almacena la mente la información?
+          <div class="cards cards-2" style="margin-top:14px;">
+            <div class="card" style="background:var(--bg)">
+              <div class="card-title" style="color:var(--purple)">Proposicionalistas</div>
+              <div class="card-body">Todo el conocimiento se almacena en formato lógico-abstracto (proposiciones). Quillian, Anderson, Pylyshyn. Criterio: coherencia formal y parsimonia.</div>
+            </div>
+            <div class="card" style="background:var(--bg)">
+              <div class="card-title" style="color:var(--green)">Dualistas / Analógicos</div>
+              <div class="card-body">También existen representaciones analógicas e imaginativas. Paivio, Kosslyn. Criterio: correspondencia con datos empíricos de rotación mental, exploración visual.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
-    <div class="card-grid card-grid-2">
+    <div class="apa-box">
+      <h3>REFERENCIAS APA</h3>
+      <div class="apa-ref">De Vega Rodríguez, M. (1982). La metáfora del ordenador: implicaciones y límites. En I. Delclaux &amp; J. Seoane (Eds.), <em>Psicología cognitiva y procesamiento de la información</em> (pp. 63–81). Ediciones Pirámide.</div>
+      <div class="apa-ref">Turing, A. M. (1950). Computing machinery and intelligence. <em>Mind, 59</em>, 433–460.</div>
+      <div class="apa-ref">Neisser, U. (1967). <em>Cognitive psychology</em>. Meredith Publishing Company.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN 4 — MÓDULO 03: MODELOS + TOTE
+════════════════════════════════════════ -->
+<div class="screen content-screen" id="s4">
+  <div class="top-nav">
+    <button class="btn-back" onclick="go('s1')">← MENÚ</button>
+    <span class="top-nav-title">MÓDULO 03 — Modelos de Ordenador &amp; T.O.T.E.</span>
+    <span class="top-nav-path">Cap. 3 · pp. 68–72</span>
+  </div>
+  <div class="read-progress"><div class="read-progress-fill" id="rp4"></div></div>
+  <div class="content-body">
+
+    <div class="sec-hero">
+      <div class="sec-tag">Módulo 03 · Modelos y Simulación</div>
+      <h1 class="sec-title">Modelos de <span>Ordenador</span></h1>
+      <p class="sec-intro">¿Cómo se construye un modelo computacional de la mente? Hay dos tipos de modelo y dos grandes familias de representación. Explora cada uno.</p>
+    </div>
+
+    <div class="cards cards-2">
       <div class="card">
-        <div class="card-title">🔬 Simulación (S)</div>
-        <div class="card-body">
-          El programa debe ser una buena <strong>teoría psicológica</strong>. Se parte de datos empíricos con sujetos humanos, se construye la teoría y luego se programa. La ejecución del programa verifica la teoría. Alta dependencia de datos conductuales.
-        </div>
-        <div class="example-box" style="margin-top:12px;">
-          <div class="example-label">Ejemplos</div>
-          Kosslyn & Schwartz (1977): simulación de imágenes mentales. Newell & Simon (1972): resolución de problemas. Klahr & Wallace (1976): tareas piagetianas.
-        </div>
+        <div class="card-ico">🔬</div>
+        <div class="card-title">Simulación (S)</div>
+        <div class="card-body">El programa debe ser una buena <strong style="color:#cde4ff">teoría psicológica</strong>. Se parte de datos empíricos con sujetos humanos, se construye la teoría y luego se programa. Alta dependencia de datos conductuales.</div>
+        <div style="margin-top:10px"><span class="tag tag-g">Psicológicamente plausible</span></div>
       </div>
       <div class="card">
-        <div class="card-title">🤖 Inteligencia Artificial (IA)</div>
-        <div class="card-body">
-          El objetivo es que los programas <strong>funcionen bien</strong>, no que sean psicológicamente plausibles. No realiza estudios experimentales previos. Las constricciones empíricas son mínimas o ausentes.
-        </div>
-        <div class="example-box" style="margin-top:12px;">
-          <div class="example-label">Rol para la Psicología</div>
-          La IA puede ser "antimodelo" (muestra qué NO debe ser una teoría psicológica) o sugerir conceptos útiles. Los programas de reconocimiento de pautas mostraron la complejidad de la percepción.
-        </div>
+        <div class="card-ico">🤖</div>
+        <div class="card-title">Inteligencia Artificial (IA)</div>
+        <div class="card-body">El objetivo es que el programa <strong style="color:#cde4ff">funcione bien</strong>, no que sea psicológicamente plausible. Mínimas constricciones empíricas. Puede ser "antimodelo" útil para la psicología.</div>
+        <div style="margin-top:10px"><span class="tag tag-p">Eficacia sobre plausibilidad</span></div>
       </div>
     </div>
 
-    <h3 style="font-size:17px;color:#fff;margin:32px 0 16px;">El proceso completo de Simulación</h3>
+    <div class="divider"></div>
+    <h3 style="font-size:18px;color:#fff;margin-bottom:6px;">Declarativo vs. Procedural</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:18px;">Ryle (1949) distinguió dos tipos fundamentales de conocimiento:</p>
 
-    <div class="flow">
-      <div class="flow-step"><div class="step-num">PASO A</div><div class="step-title">Investigación empírica</div><div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Sujetos humanos · Hipótesis</div></div>
-      <div class="flow-arrow">→</div>
-      <div class="flow-step"><div class="step-num">PASO B</div><div class="step-title">Teoría psicológica</div><div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Procesos · Estructuras · Relaciones</div></div>
-      <div class="flow-arrow">→</div>
-      <div class="flow-step"><div class="step-num">PASO C</div><div class="step-title">Diseño del programa</div><div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Formalizar en lenguaje de ordenador</div></div>
-      <div class="flow-arrow">→</div>
-      <div class="flow-step"><div class="step-num">PASO D</div><div class="step-title">Ejecución</div><div style="font-size:11px;color:var(--text-muted);margin-top:4px;">¿Reproduce patrones humanos?</div></div>
-      <div class="flow-arrow">→</div>
-      <div class="flow-step"><div class="step-num">PASO E</div><div class="step-title">Nuevas hipótesis</div><div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Valor heurístico · Nuevo ciclo</div></div>
+    <div class="vs-wrap">
+      <div class="vs-col">
+        <div class="vs-head" style="color:var(--cyan)">🗂 DECLARATIVO<br><small style="color:var(--muted);font-weight:400;font-size:11px">"Saber qué"</small></div>
+        <ul>
+          <li>Conocimiento factual y descriptivo</li>
+          <li>Se adquiere de forma <strong style="color:#cde4ff">repentina</strong></li>
+          <li>Fácilmente comunicable en palabras</li>
+          <li>Estructura: redes de nodos y relaciones</li>
+          <li>Modelo: TLC (Quillian, 1969)</li>
+          <li><em style="color:var(--muted)">Ej: saber que París es capital de Francia</em></li>
+        </ul>
+      </div>
+      <div class="vs-mid">VS</div>
+      <div class="vs-col">
+        <div class="vs-head" style="color:var(--amber)">⚙️ PROCEDURAL<br><small style="color:var(--muted);font-weight:400;font-size:11px">"Saber cómo"</small></div>
+        <ul>
+          <li>Conocimiento ejecutivo y motor</li>
+          <li>Se adquiere de forma <strong style="color:#cde4ff">gradual</strong></li>
+          <li>Difícil o imposible de verbalizar</li>
+          <li>Estructura: reglas Condición → Acción</li>
+          <li>Modelo: PSG (Newell &amp; Simon, 1972)</li>
+          <li><em style="color:var(--muted)">Ej: saber montar en bicicleta</em></li>
+        </ul>
+      </div>
     </div>
 
-    <h3 style="font-size:17px;color:#fff;margin:32px 0 16px;">2.2 Modelos Declarativos vs. Procedurales</h3>
+    <div class="hbox" style="margin-top:20px;">
+      <strong>Solución de Anderson (1976) — modelo ACT:</strong> Combina ambas notaciones. <strong>Proposicional</strong> para conocimiento declarativo; <strong>PSG</strong> para procedural. Uno de los modelos más generales de la psicología cognitiva computacional.
+    </div>
 
-    <table class="compare-table">
-      <thead>
-        <tr>
-          <th>Dimensión</th>
-          <th>🗂 Declarativo (Proposicional)</th>
-          <th>⚙️ Procedural (Sistemas de Producción)</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td class="cat">¿Qué representa?</td><td>El "saber qué" — conocimiento factual y descriptivo</td><td>El "saber cómo" — habilidades ejecutivas</td></tr>
-        <tr><td class="cat">Adquisición</td><td>Todo o nada; se adquiere repentinamente</td><td>Gradual, mediante práctica reiterada</td></tr>
-        <tr><td class="cat">Comunicabilidad</td><td>Fácilmente comunicable verbalmente</td><td>No se puede comunicar verbalmente con facilidad</td></tr>
-        <tr><td class="cat">Estructura</td><td>Redes reticulares: nodos (conceptos) + eslabones (relaciones)</td><td>Reglas condición–acción: C → A</td></tr>
-        <tr><td class="cat">Ejemplo de modelo</td><td>TLC (Quillian, 1969); ACT parcial (Anderson, 1976)</td><td>PSG (Newell & Simon, 1972); PSG + Klahr & Wallace (1976)</td></tr>
-        <tr><td class="cat">Ejemplo cotidiano</td><td>Saber que "París es la capital de Francia"</td><td>Saber montar en bici (no puedes explicarlo con palabras)</td></tr>
-      </tbody>
-    </table>
+    <div class="divider"></div>
 
-    <div class="accordion">
-      <div class="accordion-header" onclick="toggleAccordion(this)">
-        <h4>🔧 El modelo PSG (Production System versión G) — Newell & Simon</h4>
-        <span class="accordion-arrow">▼</span>
-      </div>
-      <div class="accordion-body">
-        <div class="accordion-content">
-          <p>El PSG consta de dos estructuras principales:</p>
-          <p style="margin-top:10px;"><strong style="color:var(--cyan)">LTM (Long-Term Memory):</strong> Almacena las producciones (reglas). Cada producción tiene la forma <code style="background:var(--bg);padding:2px 6px;border-radius:3px;">Condición → Acción</code>.</p>
-          <p style="margin-top:10px;"><strong style="color:var(--amber)">STM (Short-Term Memory):</strong> Almacena el estado cognitivo actual. Capacidad limitada: 7 ± 2 ítems (Miller, 1956). Funciona como el "foco de atención".</p>
-          <p style="margin-top:14px;"><strong>Dinámica:</strong> El sistema compara las condiciones de las producciones con el contenido de STM. Si una condición se satisface → se ejecuta la acción → se altera STM → se repite. El sistema se detiene cuando se alcanza la meta o ninguna producción se satisface.</p>
-          <div class="example-box" style="margin-top:14px;">
-            <div class="example-label">💡 Analogía cotidiana</div>
-            Como una receta de cocina: SI tienes harina Y huevos Y azúcar → ENTONCES mezcla. El PSG evalúa sus "recetas" (condiciones) contra lo que tiene "en la mesa" (STM) y ejecuta el paso correspondiente.
+    <!-- TOTE SIMULATOR -->
+    <h3 style="font-size:18px;color:#fff;margin-bottom:6px;">🎮 Simulador T.O.T.E. Interactivo</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:20px;">Miller, Galanter &amp; Pribram (1960) propusieron el T.O.T.E. como unidad básica de conducta planificada — la alternativa cognitiva al reflejo conductista. Haz clic en <strong style="color:#cde4ff">EJECUTAR</strong> en cada paso para avanzar:</p>
+
+    <div class="tote-wrap">
+      <div class="tote-steps" id="toteSteps">
+
+        <div class="tote-step active" id="ts0">
+          <div class="tote-left">
+            <div class="tote-circle">TEST</div>
+            <div class="tote-line"></div>
+          </div>
+          <div class="tote-right">
+            <div class="tote-label">FASE 1 · COMPARACIÓN</div>
+            <div class="tote-title">TEST — Evaluar el estado actual</div>
+            <div class="tote-desc">Comparamos el estado actual con el estado deseado (la meta). El sistema evalúa si hay discrepancia entre lo que ES y lo que DEBE SER.<br><br><em style="color:var(--muted)">Ejemplo del martillo: observamos si el clavo sobresale de la madera.</em></div>
+            <button class="tote-btn" onclick="advanceTote(0)">EJECUTAR FASE ▶</button>
+          </div>
+        </div>
+
+        <div class="tote-step" id="ts1">
+          <div class="tote-left">
+            <div class="tote-circle">OPER</div>
+            <div class="tote-line"></div>
+          </div>
+          <div class="tote-right">
+            <div class="tote-label">FASE 2 · ACCIÓN</div>
+            <div class="tote-title">OPERATE — Ejecutar la operación</div>
+            <div class="tote-desc">Si hay discrepancia, el sistema ejecuta una <strong style="color:#cde4ff">operación</strong> para reducirla. La acción modifica el estado del mundo o del sistema.<br><br><em style="color:var(--muted)">Ejemplo del martillo: damos un martillazo para hundir el clavo.</em></div>
+            <button class="tote-btn" id="tb1" onclick="advanceTote(1)" disabled>EJECUTAR FASE ▶</button>
+          </div>
+        </div>
+
+        <div class="tote-step" id="ts2">
+          <div class="tote-left">
+            <div class="tote-circle">TEST</div>
+            <div class="tote-line"></div>
+          </div>
+          <div class="tote-right">
+            <div class="tote-label">FASE 3 · SEGUNDA EVALUACIÓN</div>
+            <div class="tote-title">TEST — Evaluar de nuevo</div>
+            <div class="tote-desc">Volvemos a comparar. ¿Se redujo la discrepancia? Si el estado actual AÚN no coincide con la meta → volvemos a OPERATE. Si ya coincide → EXIT.<br><br><em style="color:var(--muted)">Ejemplo del martillo: ¿sigue sobresaliendo el clavo? Si SÍ → otro martillazo. Si NO → terminamos.</em></div>
+            <button class="tote-btn" id="tb2" onclick="advanceTote(2)" disabled>EJECUTAR FASE ▶</button>
+          </div>
+        </div>
+
+        <div class="tote-step" id="ts3">
+          <div class="tote-left">
+            <div class="tote-circle">EXIT</div>
+          </div>
+          <div class="tote-right">
+            <div class="tote-label">FASE 4 · SALIDA</div>
+            <div class="tote-title">EXIT — Meta alcanzada</div>
+            <div class="tote-desc">La discrepancia es cero. El plan concluye. El sistema pasa al siguiente plan de nivel superior o finaliza la conducta.<br><br><em style="color:var(--muted)">Ejemplo del martillo: el clavo está al ras. Plan completado. El carpintero puede continuar con el siguiente paso del proyecto.</em></div>
+            <button class="tote-btn" id="tb3" onclick="advanceTote(3)" disabled>EJECUTAR FASE ▶</button>
           </div>
         </div>
       </div>
-    </div>
 
-    <div class="accordion">
-      <div class="accordion-header" onclick="toggleAccordion(this)">
-        <h4>🔗 El modelo ACT de Anderson (1976) — solución combinada</h4>
-        <span class="accordion-arrow">▼</span>
-      </div>
-      <div class="accordion-body">
-        <div class="accordion-content">
-          <p>Anderson propone combinar ambas notaciones para reflejar la naturaleza dual del conocimiento humano:</p>
-          <p style="margin-top:10px;"><strong style="color:var(--green)">Notación proposicional</strong> para el conocimiento declarativo: modela propiedades de la memoria humana, el carácter factual e inferencial.</p>
-          <p style="margin-top:10px;"><strong style="color:var(--purple)">Notación PSG</strong> para el conocimiento procedural: proporciona reactividad al medio (similar a las teorías S-R), guiando el comportamiento por los datos del entorno.</p>
-          <p style="margin-top:10px;">El ACT simula comprensión verbal, procesos de memoria y razonamiento. Es uno de los programas de IA más generales de la época.</p>
-        </div>
+      <div class="tote-success" id="toteSuccess">
+        <h4>[ EXIT ] — ¡PLAN COMPLETADO!</h4>
+        <p>Has simulado el ciclo T.O.T.E. completo. Este modelo reemplaza el simple arco E–R conductista por un bucle de <strong>evaluación → acción → re-evaluación</strong> guiado por metas. Es la base de la conducta planificada en psicología cognitiva.</p>
+        <button class="tote-btn" style="margin-top:16px;" onclick="resetTote()">↩ Reiniciar simulador</button>
       </div>
     </div>
-  </section>
 
-  <!-- SECCIÓN 3 — PROBLEMAS Y LÍMITES -->
-  <section class="section" id="problemas">
-    <div class="section-header">
-      <span class="section-num">03</span>
-      <h2 class="section-title">Problemas y Límites de la Metáfora</h2>
-      <div class="section-line"></div>
+    <div class="apa-box">
+      <h3>REFERENCIAS APA</h3>
+      <div class="apa-ref">De Vega Rodríguez, M. (1982). La metáfora del ordenador: implicaciones y límites. En I. Delclaux &amp; J. Seoane (Eds.), <em>Psicología cognitiva y procesamiento de la información</em> (pp. 63–81). Ediciones Pirámide.</div>
+      <div class="apa-ref">Newell, A., &amp; Simon, H. A. (1972). <em>Human problem solving</em>. Prentice-Hall.</div>
+      <div class="apa-ref">Miller, G. A., Galanter, E., &amp; Pribram, K. H. (1960). <em>Plans and the structure of behavior</em>. Holt, Rinehart and Winston.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN 5 — MÓDULO 04: LÍMITES
+════════════════════════════════════════ -->
+<div class="screen content-screen" id="s5">
+  <div class="top-nav">
+    <button class="btn-back" onclick="go('s1')">← MENÚ</button>
+    <span class="top-nav-title">MÓDULO 04 — Los 4 Límites de la Metáfora</span>
+    <span class="top-nav-path">Cap. 3 · pp. 72–81</span>
+  </div>
+  <div class="read-progress"><div class="read-progress-fill" id="rp5"></div></div>
+  <div class="content-body">
+
+    <div class="sec-hero">
+      <div class="sec-tag">Módulo 04 · Problemas y Límites</div>
+      <h1 class="sec-title">Cuando la Metáfora <span>Envejece</span></h1>
+      <p class="sec-intro">Toda metáfora tiene un límite de fertilidad. De Vega Rodríguez identifica cuatro problemas fundamentales que señalan las insuficiencias de la analogía computacional. Haz clic en cada uno para explorarlos.</p>
     </div>
 
-    <div class="highlight">
-      "Con frecuencia, las novedades en la ciencia están asociadas al descubrimiento de una metáfora especialmente acertada. Pero la fertilidad inicial no suele prolongarse indefinidamente. Eventualmente, las metáforas envejecen y acaban por entorpecer más que facilitar la comprensión." <strong>— De Vega Rodríguez (1982, p. 72)</strong>
+    <div class="qbox">
+      "Con frecuencia, las novedades en la ciencia están asociadas al descubrimiento de una metáfora especialmente acertada. Pero la fertilidad inicial no suele prolongarse indefinidamente. Eventualmente, las metáforas envejecen."
+      <cite>De Vega Rodríguez (1982, p. 72)</cite>
     </div>
 
-    <p style="font-size:14px;color:var(--text-muted);margin:20px 0;line-height:1.7;">
-      El autor identifica <strong>cuatro grandes insuficiencias</strong> de la metáfora computacional. Haz clic en cada una para explorarla:
-    </p>
-
-    <!-- Problema 1 -->
-    <div class="problem-card" onclick="toggleProblem(this)">
-      <div class="problem-header">
-        <div class="problem-num" style="background:rgba(0,212,255,0.15);color:var(--cyan);">1</div>
+    <!-- PROBLEMA 1 -->
+    <div class="prob" onclick="toggleProb(this)">
+      <div class="prob-head">
+        <div class="prob-num" style="background:rgba(0,255,224,.15);color:var(--cyan)">1</div>
         <div>
           <h4>El Problema de la Generalidad</h4>
-          <div class="pico">Ausencia de teorías unificadas — proliferación de micromodelos</div>
+          <div class="prob-sub">Micromodelos aislados sin teoría unificada</div>
         </div>
-        <span style="margin-left:auto;color:var(--cyan);font-size:20px;">+</span>
+        <span class="prob-toggle" style="color:var(--cyan)">+</span>
       </div>
-      <div class="problem-body" style="display:none;">
-        <p>La versión fuerte aspira a una <strong>ciencia cognitiva unificada</strong>, pero los programas de IA simulan rangos limitados de comportamiento (juego de ajedrez, comprensión verbal, etc.). La mera acumulación de programas especializados no produce una teoría general.</p>
-        <p style="margin-top:10px;">En la versión débil, el procedimiento de "compartimentación" genera una <strong>multitud de micromodelos</strong> válidos solo para tareas específicas de laboratorio. La suma de micromodelos no equivale a una teoría general del sistema cognitivo humano.</p>
-        <div class="example-box">
-          <div class="example-label">💡 Ejemplo</div>
-          El modelo de búsqueda serial de Sternberg (1969) explica perfectamente la recuperación en MCP, pero no dice nada sobre comprensión de texto, toma de decisiones o percepción. Cada paradigma experimental genera su propio modelo — isla teórica sin conexión con las demás.
+      <div class="prob-body">
+        <p>La versión fuerte aspira a una ciencia cognitiva unificada, pero los programas de IA simulan rangos limitados de comportamiento. La mera acumulación de programas especializados no produce una teoría general.</p>
+        <p style="margin-top:10px;">En la versión débil, el procedimiento de "compartimentación" genera una multitud de micromodelos válidos solo para tareas específicas de laboratorio. La suma de micromodelos no equivale a una teoría general del sistema cognitivo humano.</p>
+        <div class="eg-box">
+          <div class="eg-label">💡 EJEMPLO</div>
+          El modelo de Sternberg (1969) explica la recuperación en MCP perfectamente, pero no dice nada sobre comprensión de texto, toma de decisiones ni percepción. Cada paradigma experimental genera su propia isla teórica sin conexión con las demás.
         </div>
-        <div class="example-box" style="margin-top:10px;border-color:var(--green);">
-          <div class="example-label" style="color:var(--green);">📍 Analogía para recordar</div>
-          Es como intentar entender cómo funciona un automóvil teniendo manuales detallados del freno, del acelerador y del volante por separado, pero ningún manual que explique cómo funciona el coche en conjunto.
+        <div class="eg-box" style="border-color:var(--green);margin-top:10px;">
+          <div class="eg-label" style="color:var(--green)">📍 ANALOGÍA</div>
+          Tener manuales detallados del freno, acelerador y volante por separado — pero ninguno que explique cómo funciona el automóvil en conjunto.
         </div>
       </div>
     </div>
 
-    <!-- Problema 2 -->
-    <div class="problem-card" onclick="toggleProblem(this)">
-      <div class="problem-header">
-        <div class="problem-num" style="background:rgba(245,158,11,0.15);color:var(--amber);">2</div>
+    <!-- PROBLEMA 2 -->
+    <div class="prob" onclick="toggleProb(this)">
+      <div class="prob-head">
+        <div class="prob-num" style="background:rgba(245,158,11,.15);color:var(--amber)">2</div>
         <div>
-          <h4>Peculiaridades de la Mente vs. el Ordenador</h4>
-          <div class="pico">La analogía es trivial en niveles muy abstractos — diverge en lo específico</div>
+          <h4>Peculiaridades Mente vs. Ordenador</h4>
+          <div class="prob-sub">La analogía es trivial en niveles muy abstractos — diverge en lo específico</div>
         </div>
-        <span style="margin-left:auto;color:var(--amber);font-size:20px;">+</span>
+        <span class="prob-toggle" style="color:var(--amber)">+</span>
       </div>
-      <div class="problem-body" style="display:none;">
-        <p style="margin-bottom:14px;">De Vega Rodríguez (1982) identifica <strong>cinco diferencias fundamentales</strong> entre la mente y el ordenador que la analogía general no captura:</p>
-        <div class="card-grid" style="grid-template-columns:1fr;gap:10px;">
-          <div class="card" style="background:var(--bg);padding:16px;">
-            <div class="card-title">① Tipo de problemas que resuelven</div>
-            <div class="card-body">El ordenador: problemas <strong>bien definidos</strong>, código discreto sin ambigüedad. La mente: problemas ambientales <strong>mal definidos</strong>, información difusa, inestable y ambigua.</div>
+      <div class="prob-body">
+        <p style="margin-bottom:14px;">De Vega Rodríguez identifica <strong style="color:#cde4ff">cinco diferencias fundamentales</strong> entre la mente y el ordenador:</p>
+        <div class="cards" style="grid-template-columns:1fr;gap:10px;">
+          <div class="card" style="background:var(--bg);padding:14px;">
+            <div class="card-title">① Tipo de problemas</div>
+            <div class="card-body">Ordenador: problemas <strong style="color:#cde4ff">bien definidos</strong>, código discreto. Mente: problemas ambientales <strong style="color:#cde4ff">mal definidos</strong>, información difusa y ambigua.</div>
           </div>
-          <div class="card" style="background:var(--bg);padding:16px;">
-            <div class="card-title">② Tipo de representaciones</div>
-            <div class="card-body">El ordenador: representaciones <strong>lógicas, bien definidas y estables</strong> (proposiciones). La mente: también representaciones <strong>analógicas e imaginativas</strong>, y conceptos difusos (Rosch, 1978).</div>
+          <div class="card" style="background:var(--bg);padding:14px;">
+            <div class="card-title">② Representaciones</div>
+            <div class="card-body">Ordenador: representaciones lógicas y estables. Mente: también representaciones analógicas, imaginativas y conceptos difusos (Rosch, 1978).</div>
           </div>
-          <div class="card" style="background:var(--bg);padding:16px;">
+          <div class="card" style="background:var(--bg);padding:14px;">
             <div class="card-title">③ Pasividad vs. Actividad</div>
-            <div class="card-body">El ordenador: sistema <strong>pasivo</strong> que solo procesa lo que un operador ingresa. La mente: <strong>busca y selecciona activamente</strong> información según expectativas, intenciones, emociones y necesidades.</div>
+            <div class="card-body">Ordenador: sistema <strong style="color:#cde4ff">pasivo</strong> que espera inputs. Mente: <strong style="color:#cde4ff">busca activamente</strong> información según intenciones, emociones y expectativas.</div>
           </div>
-          <div class="card" style="background:var(--bg);padding:16px;">
-            <div class="card-title">④ Procesamiento aferente vs. eferente</div>
-            <div class="card-body">El ordenador: procesa inputs → produce outputs simbólicos simples. La mente: genera también <strong>complejas respuestas motrices</strong> dirigidas a metas ambientales con coordinación intermodal y feedback sensoriomotriz.</div>
+          <div class="card" style="background:var(--bg);padding:14px;">
+            <div class="card-title">④ Tipo de outputs</div>
+            <div class="card-body">Ordenador: produce outputs simbólicos simples. Mente: genera también complejas <strong style="color:#cde4ff">respuestas motrices</strong> con coordinación intermodal y feedback sensoriomotriz.</div>
           </div>
-          <div class="card" style="background:var(--bg);padding:16px;">
-            <div class="card-title">⑤ Capacidad de aprendizaje</div>
-            <div class="card-body">El ordenador: programado por un <strong>agente externo</strong>; aprende contenidos pero no modifica sus reglas básicas. La mente: se <strong>autoprograma</strong>, incorpora nuevas reglas, estrategias y conceptos a partir de la experiencia.</div>
+          <div class="card" style="background:var(--bg);padding:14px;">
+            <div class="card-title">⑤ Aprendizaje</div>
+            <div class="card-body">Ordenador: programado por agente externo, no modifica sus reglas básicas. Mente: se <strong style="color:#cde4ff">autoprograma</strong> e incorpora nuevas reglas y estrategias.</div>
           </div>
         </div>
-        <div class="example-box" style="margin-top:14px;">
-          <div class="example-label">💡 Ejemplo cotidiano</div>
-          Cuando conduces un auto en lluvia intensa, tu mente gestiona información ambigua (visibilidad baja), activa emociones (precaución, miedo), ajusta la estrategia en tiempo real y coordina movimientos finos. Un programa de navegación GPS falla si el mapa tiene errores — no "interpreta" el ambiente, solo sigue instrucciones predefinidas.
+        <div class="eg-box" style="margin-top:14px;">
+          <div class="eg-label">💡 EJEMPLO COTIDIANO</div>
+          Conducir en lluvia intensa: tu mente gestiona información ambigua, activa emociones de precaución, ajusta la estrategia en tiempo real y coordina movimientos finos. Un GPS falla si el mapa tiene errores — no "interpreta" el ambiente.
         </div>
       </div>
     </div>
 
-    <!-- Problema 3 -->
-    <div class="problem-card" onclick="toggleProblem(this)">
-      <div class="problem-header">
-        <div class="problem-num" style="background:rgba(139,92,246,0.15);color:var(--purple);">3</div>
+    <!-- PROBLEMA 3 -->
+    <div class="prob" onclick="toggleProb(this)">
+      <div class="prob-head">
+        <div class="prob-num" style="background:rgba(168,85,247,.15);color:var(--purple)">3</div>
         <div>
-          <h4>El Problema de la Indeterminación de las Teorías</h4>
-          <div class="pico">Anderson (1976, 1978) y Palmer (1978) — equivalencia funcional de modelos</div>
+          <h4>La Indeterminación de las Teorías</h4>
+          <div class="prob-sub">Anderson (1978) — equivalencia funcional de modelos</div>
         </div>
-        <span style="margin-left:auto;color:var(--purple);font-size:20px;">+</span>
+        <span class="prob-toggle" style="color:var(--purple)">+</span>
       </div>
-      <div class="problem-body" style="display:none;">
-        <p>Se pueden elaborar un <strong>número ilimitado de teorías funcionalmente equivalentes</strong> que explican y predicen el mismo comportamiento. Por tanto, los datos empíricos no permiten decidir cuál teoría es la "verdadera".</p>
-        <div class="highlight" style="margin:14px 0;">
-          <strong>Principio de indeterminación:</strong> Dado un modelo M (representaciones + procesos), siempre es posible elaborar un modelo M' con representaciones diferentes y sus correspondientes procesos, de modo que M' produzca predicciones conductuales idénticas a M. (Anderson, 1978, p. 263)
+      <div class="prob-body">
+        <p>Se pueden elaborar un número ilimitado de teorías funcionalmente equivalentes que explican y predicen el mismo comportamiento. Los datos empíricos no permiten decidir cuál teoría es la "verdadera".</p>
+        <div class="hbox" style="margin:14px 0;">
+          <strong>Principio de Anderson (1978):</strong> Dado un modelo M (representaciones + procesos), siempre es posible elaborar M' con representaciones diferentes cuyos procesos correspondientes produzcan predicciones conductuales idénticas. Por tanto no es posible determinar, solo con datos conductuales, cuál representación es la correcta.
         </div>
-        <p>Esto afecta directamente el debate sobre si las representaciones mentales son proposicionales, imaginativas o una combinación: <strong>no es posible decidirlo solo con datos conductuales</strong>.</p>
-        <div class="example-box">
-          <div class="example-label">💡 Analogía de De Vega Rodríguez</div>
-          Un tocadiscos y un magnetófono utilizan estructuras de datos muy diferentes (surcos circulares e impresiones electromagnéticas), pero sus procesos de decodificación producen comportamientos externos idénticos: ambos reproducen música. Son funcionalmente equivalentes aunque internamente opuestos.
+        <div class="eg-box">
+          <div class="eg-label">💡 ANALOGÍA DE DE VEGA RODRÍGUEZ</div>
+          Un tocadiscos y un magnetófono usan estructuras de datos completamente diferentes (surcos circulares vs. impresiones magnéticas), pero sus procesos de decodificación producen comportamientos idénticos: reproducen la misma música. Son funcionalmente equivalentes aunque internamente opuestos.
         </div>
-        <p style="margin-top:12px;font-size:13px;color:var(--text-muted);">
-          <strong style="color:#fff;">Posibles soluciones:</strong> Anderson propone usar criterios de <em>plausibilidad psicológica</em>. Kosslyn, Hayes-Roth y Pylyshyn argumentan que sí existen criterios para seleccionar el modelo más "verdadero" (parsimonia, generalidad, contraste empírico).
-        </p>
       </div>
     </div>
 
-    <!-- Problema 4 -->
-    <div class="problem-card" onclick="toggleProblem(this)">
-      <div class="problem-header">
-        <div class="problem-num" style="background:rgba(16,185,129,0.15);color:var(--green);">4</div>
+    <!-- PROBLEMA 4 -->
+    <div class="prob" onclick="toggleProb(this)">
+      <div class="prob-head">
+        <div class="prob-num" style="background:rgba(0,255,136,.15);color:var(--green)">4</div>
         <div>
           <h4>El Problema de la Conciencia</h4>
-          <div class="pico">El aspecto fenomenológico — lo que la metáfora no puede capturar</div>
+          <div class="prob-sub">El aspecto fenomenológico irreductible</div>
         </div>
-        <span style="margin-left:auto;color:var(--green);font-size:20px;">+</span>
+        <span class="prob-toggle" style="color:var(--green)">+</span>
       </div>
-      <div class="problem-body" style="display:none;">
-        <p style="margin-bottom:16px;">De Vega Rodríguez (1982) describe la conciencia como el gran problema irresuelto de la metáfora computacional. Identifica <strong>cinco propiedades de la conciencia</strong>:</p>
-        <div class="card-grid" style="grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
-          <div class="card" style="background:var(--bg);">
+      <div class="prob-body">
+        <p style="margin-bottom:14px;">De Vega Rodríguez describe la conciencia como el gran problema irresuelto. Identifica <strong style="color:#cde4ff">cinco propiedades</strong>:</p>
+        <div class="cards cards-2">
+          <div class="card" style="background:var(--bg)">
             <div class="card-title" style="color:var(--green)">① Selectiva</div>
-            <div class="card-body">Solo algunos procesos llegan al foco consciente. La mayoría ocurren sin acceso introspectivo (Dennett, 1979).</div>
+            <div class="card-body">Solo algunos procesos alcanzan la conciencia. La mayoría son inaccesibles a la introspección.</div>
           </div>
-          <div class="card" style="background:var(--bg);">
-            <div class="card-title" style="color:var(--green)">② Dos polos: orgánico y cognitivo</div>
-            <div class="card-body">Dolor/fatiga (orgánico) vs. comprensión, interés, aburrimiento (cognitivo-experiencial).</div>
+          <div class="card" style="background:var(--bg)">
+            <div class="card-title" style="color:var(--green)">② Dos polos</div>
+            <div class="card-body">Orgánico (dolor, fatiga) vs. cognitivo (comprensión, interés, aburrimiento).</div>
           </div>
-          <div class="card" style="background:var(--bg);">
+          <div class="card" style="background:var(--bg)">
             <div class="card-title" style="color:var(--green)">③ Autorreferente</div>
-            <div class="card-body">El sistema consciente tiene idea de sí mismo. No es un simple acceso computacional entre subsistemas.</div>
+            <div class="card-body">El sistema consciente tiene idea de sí mismo — irreductible a acceso computacional entre subsistemas.</div>
           </div>
-          <div class="card" style="background:var(--bg);">
-            <div class="card-title" style="color:var(--green)">④ Control y planificación</div>
-            <div class="card-body">La conciencia organiza información y planifica la conducta — función ejecutiva.</div>
+          <div class="card" style="background:var(--bg)">
+            <div class="card-title" style="color:var(--green)">④ Control</div>
+            <div class="card-body">Función ejecutiva: revisar y organizar información, planificar conducta, tomar decisiones.</div>
           </div>
-          <div class="card" style="background:var(--bg);" style="grid-column:1/-1">
-            <div class="card-title" style="color:var(--green)">⑤ Representaciones internas</div>
+          <div class="card" style="background:var(--bg)">
+            <div class="card-title" style="color:var(--green)">⑤ Representaciones</div>
             <div class="card-body">Sus contenidos se manifiestan como imágenes mentales o discurso verbal interno.</div>
           </div>
         </div>
-        <div class="quote-box">
+        <div class="qbox" style="margin-top:16px;">
           "Se puede programar un ordenador para que exhiba un comportamiento aparentemente humano ante el dolor; pero, evidentemente, no <em>sentiría</em> dolor."
-          <div class="quote-cite">De Vega Rodríguez (1982, p. 79)</div>
+          <cite>De Vega Rodríguez (1982, p. 79)</cite>
         </div>
-        <p style="font-size:13px;color:var(--text-muted);line-height:1.7;">
-          El <strong>"homúnculo central"</strong>: incluso en los modelos más mecanicistas (Collins & Quillian, 1969), el lenguaje usa frases como "la persona necesita comenzar en el nodo...". Esto implica un sujeto consciente irreductible en el corazón del sistema — una conciencia que los mecanismos formales no pueden eliminar. La ciencia cognitiva es, en palabras de Dennett, <strong>"subpersonal"</strong>: analiza mecanismos pero pierde de vista al sujeto unitario.
-        </p>
-        <div class="example-box" style="margin-top:12px;">
-          <div class="example-label">💡 Ejemplo cotidiano</div>
-          Cuando "de repente entiendes" un problema matemático difícil, experimentas algo que los neurocientíficos llaman "el momento aha". Puedes describir los pasos lógicos que realizaste (procesamiento computable), pero la experiencia subjetiva de comprensión — ese "¡lo tengo!" — no está en ninguna parte del programa. Es fenomenológicamente real pero computacionalmente vacío.
+        <div class="eg-box">
+          <div class="eg-label">💡 EJEMPLO COTIDIANO</div>
+          Cuando "de repente entiendes" un problema difícil, experimentas el "momento aha". Puedes describir los pasos lógicos (computables), pero la experiencia subjetiva de comprensión no está en ninguna parte del programa — es fenomenológicamente real pero computacionalmente vacía.
         </div>
       </div>
     </div>
-  </section>
 
-  <!-- SECCIÓN 4 — RESUMEN -->
-  <section class="section" id="resumen">
-    <div class="section-header">
-      <span class="section-num">04</span>
-      <h2 class="section-title">Resumen Integrador</h2>
-      <div class="section-line"></div>
+    <div class="hbox" style="margin-top:28px;">
+      <strong>Conclusión del autor:</strong> La metáfora computacional sigue siendo fértil y no se pretende invalidarla. Pero sus insuficiencias justifican una psicología cognitiva que investigue sistemáticamente las <strong>peculiaridades propias del sistema cognitivo humano</strong>, más allá de la analogía con la máquina (De Vega Rodríguez, 1982, p. 81).
     </div>
 
-    <div class="timeline">
-      <div class="timeline-item">
-        <div class="timeline-dot" style="background:var(--cyan);border-color:var(--cyan)"></div>
-        <h5>La metáfora: dos versiones</h5>
-        <p>La psicología cognitiva (débil) usa el ordenador como herramienta conceptual apoyada en datos empíricos. La ciencia cognitiva (fuerte) postula equivalencia real entre mente y máquina, con criterios formales sobre empíricos.</p>
-      </div>
-      <div class="timeline-item">
-        <div class="timeline-dot" style="background:var(--amber);border-color:var(--amber)"></div>
-        <h5>Dos tipos de modelos computacionales</h5>
-        <p>Simulación (psicológicamente plausible, basada en datos humanos) vs. IA (eficacia sobre plausibilidad). Modelos declarativos (proposicionales) vs. procedurales (sistemas de producción). Anderson propone combinarlos en el ACT.</p>
-      </div>
-      <div class="timeline-item">
-        <div class="timeline-dot" style="background:var(--red);border-color:var(--red)"></div>
-        <h5>Cuatro límites fundamentales</h5>
-        <p><strong>1.</strong> Ausencia de generalidad — proliferación de micromodelos. <strong>2.</strong> Divergencias reales mente–ordenador (problemas, representaciones, actividad, aprendizaje). <strong>3.</strong> Indeterminación de teorías — equivalencia funcional. <strong>4.</strong> La conciencia — irreductible al lenguaje computacional.</p>
-      </div>
-      <div class="timeline-item">
-        <div class="timeline-dot" style="background:var(--green);border-color:var(--green)"></div>
-        <h5>Valoración final del autor</h5>
-        <p>La metáfora sigue siendo fértil y no se pretende invalidarla. Pero sus insuficiencias justifican una psicología cognitiva que investigue sistemáticamente las <strong>peculiaridades propias del sistema cognitivo humano</strong>, más allá de la analogía con la máquina.</p>
-      </div>
+    <div class="apa-box">
+      <h3>REFERENCIAS APA</h3>
+      <div class="apa-ref">De Vega Rodríguez, M. (1982). La metáfora del ordenador: implicaciones y límites. En I. Delclaux &amp; J. Seoane (Eds.), <em>Psicología cognitiva y procesamiento de la información</em> (pp. 63–81). Ediciones Pirámide.</div>
+      <div class="apa-ref">Anderson, J. R. (1978). Arguments concerning representations for mental imagery. <em>Psychological Review, 85</em>(4), 249–277.</div>
+      <div class="apa-ref">Newell, A., &amp; Simon, H. A. (1972). <em>Human problem solving</em>. Prentice-Hall.</div>
     </div>
+  </div>
+</div>
 
-    <div class="card-grid card-grid-3" style="margin-top:24px;">
-      <div class="card" style="border-color:var(--cyan)">
-        <div class="card-icon">🧩</div>
-        <div class="card-title">Concepto clave 1</div>
-        <div class="card-body"><strong>Software vs. Hardware:</strong> La analogía opera a nivel funcional (software). El substrato físico — neuronas vs. transistores — es irrelevante para la comparación.</div>
-      </div>
-      <div class="card" style="border-color:var(--amber)">
-        <div class="card-icon">⚖️</div>
-        <div class="card-title">Concepto clave 2</div>
-        <div class="card-body"><strong>Par Representación–Proceso:</strong> No se puede evaluar una representación en abstracto. Siempre debe considerarse junto con los procesos que operan sobre ella (Anderson, 1978).</div>
-      </div>
-      <div class="card" style="border-color:var(--purple)">
-        <div class="card-icon">🔮</div>
-        <div class="card-title">Concepto clave 3</div>
-        <div class="card-body"><strong>Ciencia subpersonal:</strong> La metáfora computacional analiza mecanismos e interacciones del sistema, pero pierde de vista al sujeto unitario de la conciencia (Dennett, 1979).</div>
-      </div>
+<!-- ════════════════════════════════════════
+     SCREEN 6 — QUIZ
+════════════════════════════════════════ -->
+<div class="screen content-screen" id="s6">
+  <div class="top-nav">
+    <button class="btn-back" onclick="go('s1')">← MENÚ</button>
+    <span class="top-nav-title">DESAFÍO FINAL — Autoevaluación del Sistema</span>
+    <span class="top-nav-path">4 preguntas · Cap. 3</span>
+  </div>
+  <div class="quiz-wrap">
+    <div class="quiz-header">
+      <h2>🎮 Desafío Final</h2>
+      <p>Pon a prueba tu comprensión del Capítulo 3. Selecciona la respuesta correcta en cada pregunta.</p>
     </div>
-  </section>
-
-  <!-- SECCIÓN QUIZ -->
-  <section class="section" id="quiz">
-    <div class="section-header">
-      <span class="section-num">✦</span>
-      <h2 class="section-title">Autoevaluación Interactiva</h2>
-      <div class="section-line"></div>
-    </div>
-    <p style="font-size:14px;color:var(--text-muted);margin-bottom:24px;">Verifica tu comprensión del capítulo. Selecciona la respuesta correcta en cada pregunta.</p>
 
     <!-- Q1 -->
-    <div class="quiz-section">
-      <div class="quiz-question">1. Según De Vega Rodríguez (1982), la analogía mente–ordenador opera principalmente a nivel de:</div>
-      <div class="quiz-options">
-        <div class="quiz-option" onclick="checkAnswer(this,'wrong','La analogía opera a nivel de SOFTWARE (funcional), no de hardware. El hardware (neuronas vs. circuitos integrados) es irrelevante para la comparación.')">A) Hardware — componentes físicos del sistema</div>
-        <div class="quiz-option" onclick="checkAnswer(this,'correct','¡Correcto! La similitud es funcional: ambos sistemas operan con símbolos y representaciones, ejecutando procesos análogos de codificación, almacenamiento y organización.')">B) Software — nivel funcional y simbólico</div>
-        <div class="quiz-option" onclick="checkAnswer(this,'wrong','La analogía opera a nivel de SOFTWARE (funcional), no de la velocidad de procesamiento.')">C) Velocidad de procesamiento</div>
-        <div class="quiz-option" onclick="checkAnswer(this,'wrong','No es correcta. La analogía es FUNCIONAL (software), no anatómica ni estructural-física.')">D) Estructura anatómica comparada</div>
+    <div class="q-block">
+      <div class="q-num">PREGUNTA 01 / 04</div>
+      <div class="q-text">Si el cerebro es el hardware, ¿qué son los procesos mentales según la metáfora del ordenador?</div>
+      <div class="q-opts">
+        <div class="q-opt" onclick="checkQ(this,'wrong','Incorrecto. El estímulo es la entrada al sistema (input), no el equivalente a los procesos mentales.')"><span class="opt-key">A</span> El estímulo</div>
+        <div class="q-opt" onclick="checkQ(this,'correct','¡Correcto! Los procesos mentales son el SOFTWARE: las instrucciones, programas y operaciones que corren sobre el hardware biológico. La analogía opera a nivel funcional, no físico (De Vega Rodríguez, 1982, p. 64).')"><span class="opt-key">B</span> El software</div>
+        <div class="q-opt" onclick="checkQ(this,'wrong','Incorrecto. El disco duro sería más una analogía de la memoria a largo plazo, no de los procesos mentales en general.')"><span class="opt-key">C</span> El disco duro</div>
       </div>
-      <div class="quiz-feedback"></div>
+      <div class="q-fb"></div>
     </div>
 
     <!-- Q2 -->
-    <div class="quiz-section">
-      <div class="quiz-question">2. ¿Cuál es la diferencia principal entre la Simulación (S) y la Inteligencia Artificial (IA) como modelos de ordenador?</div>
-      <div class="quiz-options">
-        <div class="quiz-option" onclick="checkAnswer(this,'wrong','Incorrecto. La IA también puede producir programas más complejos que la simulación en términos de eficacia.')">A) La simulación es más compleja que la IA</div>
-        <div class="quiz-option" onclick="checkAnswer(this,'correct','¡Correcto! La simulación exige plausibilidad psicológica y parte de datos empíricos con sujetos humanos. La IA prioriza que los programas funcionen bien, sin constricciones empíricas estrictas.')">B) La simulación exige plausibilidad psicológica; la IA prioriza eficacia funcional</div>
-        <div class="quiz-option" onclick="checkAnswer(this,'wrong','Incorrecto. Ambas usan lenguajes de programación de ordenador.')">C) Solo la IA usa programas de ordenador reales</div>
-        <div class="quiz-option" onclick="checkAnswer(this,'wrong','Incorrecto. Es al revés: la simulación depende MÁS de los datos conductuales humanos.')">D) La IA depende más de datos conductuales humanos</div>
+    <div class="q-block">
+      <div class="q-num">PREGUNTA 02 / 04</div>
+      <div class="q-text">¿Qué significa la "O" en el modelo T.O.T.E. ilustrado con el ejemplo del martillo?</div>
+      <div class="q-opts">
+        <div class="q-opt" onclick="checkQ(this,'wrong','Incorrecto. "Observación" no forma parte del acrónimo T.O.T.E. El modelo es: Test – Operate – Test – Exit.')"><span class="opt-key">A</span> Observación</div>
+        <div class="q-opt" onclick="checkQ(this,'correct','¡Correcto! OPERATE: ejecutar la operación para reducir la discrepancia entre el estado actual y la meta. En el ejemplo del martillo: dar el martillazo para hundir el clavo (Miller, Galanter &amp; Pribram, 1960).')"><span class="opt-key">B</span> Operación</div>
+        <div class="q-opt" onclick="checkQ(this,'wrong','Incorrecto. Output es el resultado final del procesamiento, no una fase del T.O.T.E.')"><span class="opt-key">C</span> Output</div>
       </div>
-      <div class="quiz-feedback"></div>
+      <div class="q-fb"></div>
     </div>
 
     <!-- Q3 -->
-    <div class="quiz-section">
-      <div class="quiz-question">3. El "principio de indeterminación" de Anderson (1978) plantea que:</div>
-      <div class="quiz-options">
-        <div class="quiz-option" onclick="checkAnswer(this,'wrong','Incorrecto. La indeterminación no se refiere al número de sujetos sino a la estructura lógica de los modelos.')">A) No es posible estudiar la mente con pocos sujetos experimentales</div>
-        <div class="quiz-option" onclick="checkAnswer(this,'wrong','Incorrecto. El problema es que VARIOS modelos distintos pueden ser igualmente válidos empíricamente.')">B) Solo un modelo puede ser correcto para cada fenómeno</div>
-        <div class="quiz-option" onclick="checkAnswer(this,'correct','¡Correcto! Dado un modelo M (representaciones + procesos), siempre se puede construir M\' con representaciones distintas y procesos correspondientes que produzcan las mismas predicciones conductuales. Los datos empíricos no permiten decidir cuál es el "verdadero".')">C) Se pueden construir modelos funcionalmente equivalentes con representaciones diferentes, indistinguibles empíricamente</div>
-        <div class="quiz-option" onclick="checkAnswer(this,'wrong','Incorrecto. La indeterminación se aplica a todos los modelos de procesamiento, no solo a los de IA.')">D) Solo los modelos de IA son indeterminados</div>
+    <div class="q-block">
+      <div class="q-num">PREGUNTA 03 / 04</div>
+      <div class="q-text">La versión de la metáfora que es puramente instrumental e inspira a la Psicología Cognitiva empírica es...</div>
+      <div class="q-opts">
+        <div class="q-opt" onclick="checkQ(this,'wrong','Incorrecto. La versión fuerte defiende una equivalencia profunda entre mente y máquina, propia de la Ciencia Cognitiva y la IA.')"><span class="opt-key">A</span> La versión fuerte</div>
+        <div class="q-opt" onclick="checkQ(this,'wrong','Incorrecto. De Vega Rodríguez no define una "versión intermedia". Solo distingue débil y fuerte.')"><span class="opt-key">B</span> La versión intermedia</div>
+        <div class="q-opt" onclick="checkQ(this,'correct','¡Correcto! La versión débil usa el ordenador como herramienta conceptual e instrumental. No postula equivalencia real entre mente y máquina, sino que toma prestada la analogía como fuente de hipótesis empíricamente verificables (De Vega Rodríguez, 1982, p. 65).')"><span class="opt-key">C</span> La versión débil</div>
       </div>
-      <div class="quiz-feedback"></div>
+      <div class="q-fb"></div>
     </div>
 
     <!-- Q4 -->
-    <div class="quiz-section">
-      <div class="quiz-question">4. ¿Cuál de las siguientes propiedades de la conciencia resulta MÁS difícil de tratar con la metáfora computacional?</div>
-      <div class="quiz-options">
-        <div class="quiz-option" onclick="checkAnswer(this,'wrong','Parcialmente correcto, pero De Vega Rodríguez señala que el carácter de control SÍ puede mimetizarse en ordenadores (planificación, toma de decisiones).')">A) El carácter de control y planificación de la conducta</div>
-        <div class="quiz-option" onclick="checkAnswer(this,'wrong','Este aspecto también puede abordarse computacionalmente con cierta eficacia en modelos de atención.')">B) El carácter selectivo de la conciencia</div>
-        <div class="quiz-option" onclick="checkAnswer(this,'correct','¡Correcto! El componente fenomenológico-experiencial (sentir dolor, comprender, regocijarse) y el carácter autorreferencial son los aspectos que resultan IRREDUCTIBLES al lenguaje de procesamiento. Puedes programar el comportamiento ante el dolor, pero no el sentir dolor.')">C) El componente fenomenológico-experiencial y el carácter autorreferencial</div>
-        <div class="quiz-option" onclick="checkAnswer(this,'wrong','Las imágenes mentales han sido ampliamente estudiadas desde el procesamiento de información (Kosslyn, 1980; Paivio, 1971).')">D) La generación de imágenes mentales</div>
+    <div class="q-block">
+      <div class="q-num">PREGUNTA 04 / 04</div>
+      <div class="q-text">Según el principio de indeterminación de Anderson (1978), ¿por qué no podemos determinar con datos conductuales si las representaciones mentales son proposicionales o analógicas?</div>
+      <div class="q-opts">
+        <div class="q-opt" onclick="checkQ(this,'wrong','Incorrecto. El problema no es la cantidad de sujetos sino la estructura lógica de los modelos.')"><span class="opt-key">A</span> Porque se necesitan más sujetos experimentales</div>
+        <div class="q-opt" onclick="checkQ(this,'correct','¡Correcto! Porque siempre se puede construir un modelo M\' con representaciones distintas y procesos distintos que produzca exactamente las mismas predicciones conductuales que el modelo M. Los datos conductuales no discriminan entre ellos (Anderson, 1978, p. 263).')"><span class="opt-key">B</span> Porque modelos con representaciones distintas pueden producir predicciones conductuales idénticas</div>
+        <div class="q-opt" onclick="checkQ(this,'wrong','Incorrecto. El problema de indeterminación afecta a todos los modelos, no solo a los de IA.')"><span class="opt-key">C</span> Porque solo los modelos de IA son verificables</div>
       </div>
-      <div class="quiz-feedback"></div>
+      <div class="q-fb"></div>
     </div>
 
-    <button class="quiz-btn" onclick="resetQuiz()">🔄 Reiniciar preguntas</button>
-  </section>
-
-  <!-- SECCIÓN REFERENCIAS APA -->
-  <section class="section" id="referencias">
-    <div class="section-header">
-      <span class="section-num">ref</span>
-      <h2 class="section-title">Referencias APA</h2>
-      <div class="section-line"></div>
+    <div class="quiz-result" id="quizResult">
+      <div class="result-title">[ SISTEMA ACTUALIZADO ]</div>
+      <div class="result-score" id="scoreDisplay">0/4</div>
+      <div class="result-msg" id="scoreMsg"></div>
+      <button class="btn-reset" onclick="resetQuiz()">↩ Reintentar</button>
+      <button class="btn-menu2" onclick="go('s1')">⌂ Volver al menú</button>
     </div>
-    <p style="font-size:13px;color:var(--text-muted);margin-bottom:24px;">Fuente principal y referencias citadas en el capítulo 3 (pp. 63–81).</p>
-
-    <div class="highlight" style="margin-bottom:24px;">
-      <strong>Fuente principal:</strong> De Vega Rodríguez, M. (1982). La metáfora del ordenador: implicaciones y límites. En I. Delclaux & J. Seoane (Eds.), <em>Psicología cognitiva y procesamiento de la información</em> (pp. 63–81). Ediciones Pirámide.
-    </div>
-
-    <div class="apa-ref">Anderson, J. R. (1976). <em>Language, memory and thought</em>. Lawrence Erlbaum Associates.</div>
-    <div class="apa-ref">Anderson, J. R. (1978). Arguments concerning representations for mental imagery. <em>Psychological Review, 85</em>(4), 249–277.</div>
-    <div class="apa-ref">Anderson, J. R., & Bower, G. H. (1973). <em>Human associative memory</em>. Winston and Sons.</div>
-    <div class="apa-ref">Chomsky, N. (1957). <em>Syntactic structures</em>. Mouton.</div>
-    <div class="apa-ref">Collins, A. M., & Quillian, M. R. (1969). Retrieval time from semantic memory. <em>Journal of Verbal Learning and Verbal Behavior, 8</em>, 240–247.</div>
-    <div class="apa-ref">Cooper, L. A., & Shepard, R. N. (1973). Chronometric studies of the rotation of mental images. En W. G. Chase (Ed.), <em>Visual information processing</em>. Academic Press.</div>
-    <div class="apa-ref">Dennett, D. C. (1979). <em>Brainstorm: Philosophical essays on mind and psychology</em>. Harvester Press.</div>
-    <div class="apa-ref">Fodor, J. A. (1981). El problema cuerpo-mente. <em>Investigación y Ciencia, 54</em>, 62–75.</div>
-    <div class="apa-ref">Kintsch, W. (1974). <em>The representation of meaning in memory</em>. Wiley and Sons.</div>
-    <div class="apa-ref">Klahr, D., & Wallace, J. G. (1976). <em>Cognitive developments: An information-processing view</em>. Lawrence Erlbaum Associates.</div>
-    <div class="apa-ref">Kosslyn, S. M. (1980). <em>Image and mind</em>. Harvard University Press.</div>
-    <div class="apa-ref">Kosslyn, S. M., Pinker, S., Smith, G. E., & Shwartz, S. P. (1979). On the demystification of mental imagery. <em>The Behavioral and Brain Sciences, 2</em>, 535–581.</div>
-    <div class="apa-ref">Kosslyn, S. M., & Schwartz, S. P. (1977). A simulation of visual imagery. <em>Cognitive Science, 1</em>, 265–295.</div>
-    <div class="apa-ref">Miller, G. A. (1956). The magical number seven, plus or minus two: Some limits on our capacity for processing information. <em>Psychological Review, 63</em>, 81–97.</div>
-    <div class="apa-ref">Miller, G. A., Galanter, E., & Pribram, K. H. (1960). <em>Plans and the structure of behavior</em>. Holt, Rinehart and Winston.</div>
-    <div class="apa-ref">Neisser, U. (1967). <em>Cognitive psychology</em>. Meredith Publishing Company.</div>
-    <div class="apa-ref">Newell, A., & Simon, H. A. (1972). <em>Human problem solving</em>. Prentice-Hall.</div>
-    <div class="apa-ref">Nisbett, R. E., & Wilson, T. D. (1977). Telling more than we can know: Verbal reports on mental processes. <em>Psychological Review, 84</em>(3), 231–259.</div>
-    <div class="apa-ref">Norman, D. A., & Rumelhart, D. E. (Eds.). (1975). <em>Explorations in cognition</em>. Freedman and Company.</div>
-    <div class="apa-ref">Paivio, A. (1971). <em>Imagery and verbal processes</em>. Holt, Rinehart and Winston.</div>
-    <div class="apa-ref">Pylyshyn, Z. W. (1978). Computational models and empirical constraints. <em>The Behavioral and Brain Sciences, 1</em>, 93–127.</div>
-    <div class="apa-ref">Quillian, M. R. (1969). The teachable language comprehender. <em>Communications of the Association for Computing Machinery, 12</em>, 459–476.</div>
-    <div class="apa-ref">Rosch, E. (1978). Principles of categorization. En E. Rosch & B. Lloyd (Eds.), <em>Cognition and categorization</em>. Lawrence Erlbaum Associates.</div>
-    <div class="apa-ref">Ryle, G. (1949). <em>The concept of mind</em>. Penguin Books.</div>
-    <div class="apa-ref">Turing, A. M. (1937). Computability and λ-definability. <em>The Journal of Symbolic Logic, 2</em>, 153–164.</div>
-    <div class="apa-ref">Turing, A. M. (1950). Computing machinery and intelligence. <em>Mind: A Quarterly Review of Psychology and Philosophy, 59</em>, 433–460.</div>
-
-    <div style="margin-top:36px;padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:12px;color:var(--text-muted);line-height:1.7;">
-      <strong style="color:var(--text);">Nota:</strong> Material elaborado con fines educativos a partir del capítulo 3 de De Vega Rodríguez, M. (1982) en Delclaux, I. & Seoane, J. (Eds.), <em>Psicología cognitiva y procesamiento de la información</em> (pp. 63–81). Ediciones Pirámide, Madrid. Todas las citas siguen las normas APA 7.ª edición.
-    </div>
-  </section>
-
-</main>
+  </div>
+</div>
 
 <script>
-  // ── PROGRESS BAR ──
-  window.addEventListener('scroll', () => {
-    const doc = document.documentElement;
-    const scrolled = doc.scrollTop;
-    const max = doc.scrollHeight - doc.clientHeight;
-    document.getElementById('progress-fill').style.width = (scrolled / max * 100) + '%';
-  });
+// ── NAVIGATION ──
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
 
-  // ── NAV ACTIVE ──
-  function setActive(el) {
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    el.classList.add('active');
-    if (window.innerWidth <= 900) document.getElementById('sidebar').classList.remove('open');
-  }
+// ── CLOCK ──
+function tick() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toLocaleTimeString('es-ES', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+setInterval(tick, 1000); tick();
 
-  // Intersection observer para auto-activar nav
-  const sections = document.querySelectorAll('.section, .hero');
-  const navItems = document.querySelectorAll('.nav-item');
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const id = entry.target.id;
-        navItems.forEach(n => {
-          n.classList.remove('active');
-          if (n.getAttribute('href') === '#' + id) n.classList.add('active');
-        });
-      }
-    });
-  }, { threshold: 0.3 });
-  sections.forEach(s => observer.observe(s));
+// ── ACCORDION ──
+function toggleAcc(head) {
+  const body  = head.nextElementSibling;
+  const arrow = head.querySelector('.acc-arrow');
+  body.classList.toggle('open');
+  arrow.classList.toggle('open');
+}
 
-  // ── ACCORDION ──
-  function toggleAccordion(header) {
-    const body = header.nextElementSibling;
-    const arrow = header.querySelector('.accordion-arrow');
-    body.classList.toggle('open');
-    arrow.classList.toggle('open');
-  }
+// ── PROBLEM CARDS ──
+function toggleProb(card) {
+  const body   = card.querySelector('.prob-body');
+  const toggle = card.querySelector('.prob-toggle');
+  const isOpen = body.style.display === 'block';
+  body.style.display = isOpen ? 'none' : 'block';
+  toggle.textContent = isOpen ? '+' : '−';
+}
 
-  // ── TABS ──
-  function openTab(btn, panelId) {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById(panelId).classList.add('active');
-  }
-
-  // ── PROBLEM CARDS ──
-  function toggleProblem(card) {
-    const body = card.querySelector('.problem-body');
-    const icon = card.querySelector('.problem-header span:last-child');
-    const isOpen = body.style.display === 'block';
-    body.style.display = isOpen ? 'none' : 'block';
-    icon.textContent = isOpen ? '+' : '−';
-  }
-
-  // ── TURING ANIMATION ──
-  let turingInterval = null;
-  function animateTuring() {
-    if (turingInterval) { clearInterval(turingInterval); turingInterval = null; }
-    const cells = document.querySelectorAll('.tape-cell');
-    let idx = 0;
+// ── TURING ANIMATION ──
+let turingTimer = null;
+function animTuring() {
+  if (turingTimer) return;
+  const cells = document.querySelectorAll('.t-cell');
+  let i = 0;
+  cells.forEach(c => c.classList.remove('active'));
+  turingTimer = setInterval(() => {
     cells.forEach(c => c.classList.remove('active'));
-    turingInterval = setInterval(() => {
-      cells.forEach(c => c.classList.remove('active'));
-      cells[idx % cells.length].classList.add('active');
-      idx++;
-      if (idx >= cells.length * 2) { clearInterval(turingInterval); turingInterval = null; }
-    }, 300);
-  }
+    if (i < cells.length) { cells[i].classList.add('active'); i++; }
+    else { clearInterval(turingTimer); turingTimer = null; }
+  }, 280);
+}
 
-  // ── QUIZ ──
-  function checkAnswer(el, result, feedback) {
-    const section = el.closest('.quiz-section');
-    if (section.dataset.answered) return;
-    section.dataset.answered = '1';
-    const fb = section.querySelector('.quiz-feedback');
-    section.querySelectorAll('.quiz-option').forEach(o => { o.style.pointerEvents = 'none'; });
-    el.classList.add(result);
-    fb.textContent = feedback;
-    fb.classList.add('show');
-    fb.style.background = result === 'correct' ? 'rgba(16,185,129,0.1)' : 'rgba(239,68,68,0.1)';
-    fb.style.color = result === 'correct' ? 'var(--green)' : 'var(--red)';
-    fb.style.border = '1px solid ' + (result === 'correct' ? 'var(--green)' : 'var(--red)');
-    fb.style.borderRadius = '6px';
-    fb.style.padding = '12px 16px';
-  }
+// ── TOTE SIMULATOR ──
+let toteStep = 0;
+function advanceTote(step) {
+  const steps = document.querySelectorAll('.tote-step');
+  steps[step].classList.remove('active');
+  steps[step].classList.add('done');
+  steps[step].querySelector('button').disabled = true;
 
-  function resetQuiz() {
-    document.querySelectorAll('.quiz-section').forEach(s => {
-      delete s.dataset.answered;
-      s.querySelectorAll('.quiz-option').forEach(o => {
-        o.classList.remove('correct','wrong');
-        o.style.pointerEvents = '';
-      });
-      const fb = s.querySelector('.quiz-feedback');
-      fb.classList.remove('show');
-      fb.textContent = '';
-    });
+  toteStep = step + 1;
+  if (toteStep < steps.length) {
+    steps[toteStep].classList.add('active');
+    const nextBtn = steps[toteStep].querySelector('button');
+    if (nextBtn) nextBtn.disabled = false;
   }
-
-  // ── MOBILE MENU ──
-  function toggleMenu() {
-    document.getElementById('sidebar').classList.toggle('open');
+  if (step === 3) {
+    document.getElementById('toteSuccess').style.display = 'block';
   }
+}
 
-  // ── SMOOTH SCROLL ──
-  document.querySelectorAll('a[href^="#"]').forEach(a => {
-    a.addEventListener('click', e => {
-      e.preventDefault();
-      const target = document.querySelector(a.getAttribute('href'));
-      if (target) target.scrollIntoView({ behavior: 'smooth' });
-    });
+function resetTote() {
+  toteStep = 0;
+  document.querySelectorAll('.tote-step').forEach((s, i) => {
+    s.classList.remove('active','done');
+    if (i === 0) s.classList.add('active');
+    const btn = s.querySelector('button');
+    if (btn) btn.disabled = (i !== 0);
   });
+  document.getElementById('toteSuccess').style.display = 'none';
+}
+
+// ── QUIZ ──
+let answered = 0, score = 0;
+
+function checkQ(el, result, fb) {
+  const block = el.closest('.q-block');
+  if (block.dataset.done) return;
+  block.dataset.done = '1';
+  block.querySelectorAll('.q-opt').forEach(o => o.style.pointerEvents = 'none');
+  el.classList.add(result);
+  const fbEl = block.querySelector('.q-fb');
+  fbEl.textContent = fb;
+  fbEl.classList.add('show', result === 'correct' ? 'ok' : 'err');
+  answered++;
+  if (result === 'correct') score++;
+  if (answered === 4) showResult();
+}
+
+function showResult() {
+  const res = document.getElementById('quizResult');
+  document.getElementById('scoreDisplay').textContent = score + '/4';
+  const msgs = [
+    "El sistema necesita más procesamiento. Revisa los módulos e inténtalo de nuevo.",
+    "Procesamiento parcial. Algunos conceptos están claros, otros necesitan refuerzo.",
+    "Buen rendimiento cognitivo. Revisa los errores para alcanzar el nivel óptimo.",
+    "¡Has dominado la Metáfora del Ordenador! Sistema completamente actualizado."
+  ];
+  document.getElementById('scoreMsg').textContent = msgs[score === 4 ? 3 : score <= 1 ? 0 : score === 2 ? 1 : 2];
+  res.classList.add('show');
+}
+
+function resetQuiz() {
+  answered = 0; score = 0;
+  document.querySelectorAll('.q-block').forEach(b => {
+    delete b.dataset.done;
+    b.querySelectorAll('.q-opt').forEach(o => {
+      o.classList.remove('correct','wrong');
+      o.style.pointerEvents = '';
+    });
+    const fb = b.querySelector('.q-fb');
+    fb.classList.remove('show','ok','err');
+    fb.textContent = '';
+  });
+  document.getElementById('quizResult').classList.remove('show');
+  window.scrollTo(0,0);
+}
+
+// ── READ PROGRESS ──
+window.addEventListener('scroll', () => {
+  const doc = document.documentElement;
+  const pct = doc.scrollTop / (doc.scrollHeight - doc.clientHeight) * 100;
+  document.querySelectorAll('.read-progress-fill').forEach(b => b.style.width = pct + '%');
+});
 </script>
 </body>
 </html>
